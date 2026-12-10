@@ -17,3 +17,11 @@
   #km-header .kh-logo{width:50px}
   #km-header .kh-nav{justify-content:flex-end;gap:4px 14px;font-size:12px}
 }
+/* rebrand: primary “Book a call” button, always in the header */
+#km-header .kh-book{justify-self:end;display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:999px;background:#e7b46a;color:#0b0a09;font:600 12px/1 Poppins,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:background-color .4s ease}
+#km-header .kh-book:hover{background:#f0c684}
+#km-header .kh-book:focus-visible{outline:1px solid #e7b46a;outline-offset:4px}
+@media (max-width:900px){#km-header .kh-nav{display:none}#km-header{grid-template-columns:1fr auto}}
+/* rebrand: the header sits over the top of the (black) hero, so the hero's first screen — headline and
+   “Book a call” — fits the viewport. It scrolls away with the page as before. */
+#km-header{position:absolute;top:0;left:0;right:0;background:transparent}

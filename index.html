@@ -34,13 +34,16 @@
 ====================================================================== -->
 <header id="km-header" class="kh--static">
   <a class="kh-logo" href="/" aria-label="Kivi Media — home"><span class="kh-logo-i"><img src="assets/image-08.png" width="209" height="120" alt="Kivi Media logo" decoding="async"></span></a>
+  <!-- Rebrand nav (structure doc §0). Dropdowns for Solutions / Industries come later; anchors point at the
+       sections that exist today or are planned (#industries, #communities). -->
   <nav class="kh-nav" aria-label="Main">
-    <a href="https://kidsentertainerhub.com/kea">Join KEA</a>
-    <a href="https://balloonartistcollege.com/club">Join BAC</a>
-    <a href="https://floralshoppodcast.com/">Listen to FSP</a>
-    <a href="https://kivimedia.co/wizard-os/">Wizard OS</a>
-    <a href="#">The Voices</a>
+    <a href="#km-s34">Solutions</a>
+    <a href="#industries">Industries</a>
+    <a href="#km-s34">How it works</a>
+    <a href="#km-t6">Results</a>
+    <a href="#communities">Communities</a>
   </nav>
+  <a class="kh-book" href="#km-cta">Book a call</a>
 </header>
 
 <!-- ===== Hero + Section 2 (cinematic block — portrait added) ===== -->
@@ -63,7 +66,7 @@
   <div class="kmp-panels" aria-hidden="true"><i style="--d:0"></i><i style="--d:.07"></i><i style="--d:.14"></i><i style="--d:.21"></i><i style="--d:.28"></i></div>
   <div class="kmp-ui">
     <div class="kmp-logo"><img src="assets/image-08.png" width="209" height="120" alt="Kivi Media logo" decoding="sync"></div>
-    <div class="kmp-top" aria-hidden="true"><span>Kivi Media</span><span>Podcasts &amp; schools for event professionals</span><span>Loading</span></div>
+    <div class="kmp-top" aria-hidden="true"><span>Kivi Media</span><span>Done-for-you systems for event businesses</span><span>Loading</span></div>
     <p class="kmp-title" aria-hidden="true"><span class="kmp-w"><span class="kmp-m"><span class="kmp-l" style="--i:0">K</span></span><span class="kmp-m"><span class="kmp-l" style="--i:1">I</span></span><span class="kmp-m"><span class="kmp-l" style="--i:2">V</span></span><span class="kmp-m"><span class="kmp-l" style="--i:3">I</span></span></span><span class="kmp-w"><span class="kmp-m"><span class="kmp-l" style="--i:4">M</span></span><span class="kmp-m"><span class="kmp-l" style="--i:5">E</span></span><span class="kmp-m"><span class="kmp-l" style="--i:6">D</span></span><span class="kmp-m"><span class="kmp-l" style="--i:7">I</span></span><span class="kmp-m"><span class="kmp-l" style="--i:8">A</span></span></span></p>
     <button class="kmp-skip" type="button">Skip intro <span aria-hidden="true">→</span></button>
     <div class="kmp-count" aria-hidden="true"><span class="kmp-n">000</span></div>
@@ -81,50 +84,90 @@
     <!-- HERO · editorial layers: background light → oversized KIVI MEDIA → portrait in front -->
     <div class="kmc-scene">
       <div class="kmc-key" aria-hidden="true"></div>
-      <div class="kmc-bgtype"><div class="kmc-bgtype-in"><h1 class="kmc-title" aria-label="Kivi Media"><span class="kmc-tw" aria-hidden="true"><span class="kmc-lm"><span class="kmc-l">K</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span><span class="kmc-lm"><span class="kmc-l">v</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span></span> <span class="kmc-tw" aria-hidden="true"><span class="kmc-lm"><span class="kmc-l">M</span></span><span class="kmc-lm"><span class="kmc-l">e</span></span><span class="kmc-lm"><span class="kmc-l">d</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span><span class="kmc-lm"><span class="kmc-l">a</span></span></span></h1></div></div>
+      <div class="kmc-bgtype"><div class="kmc-bgtype-in"><div class="kmc-title" aria-label="Kivi Media" role="img"><span class="kmc-tw" aria-hidden="true"><span class="kmc-lm"><span class="kmc-l">K</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span><span class="kmc-lm"><span class="kmc-l">v</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span></span> <span class="kmc-tw" aria-hidden="true"><span class="kmc-lm"><span class="kmc-l">M</span></span><span class="kmc-lm"><span class="kmc-l">e</span></span><span class="kmc-lm"><span class="kmc-l">d</span></span><span class="kmc-lm"><span class="kmc-l">i</span></span><span class="kmc-lm"><span class="kmc-l">a</span></span></span></div></div></div>
       <div class="kmc-core"><div class="kmc-core-in"><img class="kmc-hero-img" src="data:," alt="" hidden></div></div>
     </div>
     <div class="kmc-vig" aria-hidden="true"></div>
     <div class="kmc-scrim" aria-hidden="true"></div>
 
+    <!-- HERO · copy (structure doc §1). Each line rises through its own mask; on scroll it leaves upward. -->
+    <div class="kmc-hero">
+      <p class="kmc-eyebrow"><span class="kmc-ln"><span class="kmc-li"><span class="kmc-lo">For florists, AV companies, entertainers &amp; event pros</span></span></span></p>
+      <h1 class="kmc-hl"><span class="kmc-ln"><span class="kmc-li"><span class="kmc-lo">Stop learning it.</span></span></span><span class="kmc-ln"><span class="kmc-li"><span class="kmc-lo"><em>Start running it.</em></span></span></span></h1>
+      <p class="kmc-sub"><span class="kmc-ln"><span class="kmc-li"><span class="kmc-lo">We spent ten years teaching event businesses how to grow. Now we build the systems that do it for you — sales, bookings, calls and content — set up and checked by real people.</span></span></span></p>
+      <div class="kmc-ctas"><span class="kmc-ln"><span class="kmc-li"><span class="kmc-lo">
+        <a class="kmc-btn kmc-btn--gold" href="#km-cta">Book a 20-minute call <span aria-hidden="true">→</span></a>
+        <a class="kmc-btn kmc-btn--ghost" href="#km-s34">See what we build <span aria-hidden="true">↓</span></a>
+      </span></span></span></div>
+    </div>
+
+    <!-- HERO · floating outputs: what we actually deliver, as cards in depth around the portrait.
+         Illustrative examples — swap in real (approved) client outputs before launch. -->
+    <div class="kmc-outs" role="img" aria-label="Examples of what we build: an answered booking call, a calendar filling with bookings, and a custom video for a prospect">
+      <div class="kmc-oc kmc-oc--call" data-depth="1.25" aria-hidden="true"><div class="kmc-oc-in">
+        <div class="kmc-oc-top"><span class="kmc-oc-live"><i></i>Call answered · 9:42 pm</span><span class="kmc-oc-tag">BloomLine</span></div>
+        <div class="kmc-oc-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="kmc-oc-line"><b>Caller</b><span>Hi, do you still have peonies for a June wedding?</span></p>
+        <p class="kmc-oc-line kmc-oc-line--ai"><b>Kivi AI</b><span class="kmc-oc-type" data-text="We do. Can I take a few details for the order?">We do. Can I take a few details for the order?</span></p>
+        <p class="kmc-oc-foot"><span>✓</span> Transcript sent to the owner</p>
+      </div></div>
+
+      <div class="kmc-oc kmc-oc--cal" data-depth=".8" aria-hidden="true"><div class="kmc-oc-in">
+        <div class="kmc-oc-top"><span>Bookings · this week</span><span class="kmc-oc-tag">Example</span></div>
+        <div class="kmc-oc-grid">
+          <b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>
+          <i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i>
+          <i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+          <i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <p class="kmc-oc-new"><span class="kmc-oc-pip"></span>Sat 2 pm · Wedding consult <em>Booked</em></p>
+        <p class="kmc-oc-foot"><span>✓</span> Added to your calendar</p>
+      </div></div>
+
+      <div class="kmc-oc kmc-oc--vid" data-depth="1.6" aria-hidden="true"><div class="kmc-oc-in">
+        <div class="kmc-oc-thumb"><img src="assets/image-16.jpg" alt="" width="1672" height="941" decoding="async"><span class="kmc-oc-play"></span><span class="kmc-oc-len">0:48</span><span class="kmc-oc-bar"><i></i></span></div>
+        <div class="kmc-oc-top"><span>Video for a prospect</span><span class="kmc-oc-tag">AV Sparks</span></div>
+        <p class="kmc-oc-foot"><span>✓</span> Checked by our team</p>
+      </div></div>
+    </div>
+
+    <!-- SECTION 2 · The Shift (structure doc §2). Three chapters tell the story over the portrait… -->
     <article class="kmc-ch kmc-ch--l">
-      <h2 class="kmc-h"><span class="kmc-sr">The Network</span><span class="kmc-fx" aria-hidden="true" data-text="The Network"></span></h2>
-      <p class="kmc-p"><span class="kmc-sr">Welcome to Kivi Media – the world’s largest network of media outlets for florists, DJs, sound system rental companies, coaches, kids entertainers, balloon artists, and other event professionals.</span><span class="kmc-fx" aria-hidden="true" data-text="Welcome to Kivi Media – the world’s largest network of media outlets for florists, DJs, sound system rental companies, coaches, kids entertainers, balloon artists, and other event professionals."></span></p>
+      <h2 class="kmc-h"><span class="kmc-sr">Since 2015</span><span class="kmc-fx" aria-hidden="true" data-text="Since 2015"></span></h2>
+      <p class="kmc-p"><span class="kmc-sr">We’ve run schools and podcasts for kids entertainers, balloon artists and florists.</span><span class="kmc-fx" aria-hidden="true" data-text="We’ve run schools and podcasts for kids entertainers, balloon artists and florists."></span></p>
     </article>
     <article class="kmc-ch kmc-ch--r">
-      <h2 class="kmc-h"><span class="kmc-sr">The Promise</span><span class="kmc-fx" aria-hidden="true" data-text="The Promise"></span></h2>
-      <p class="kmc-p"><span class="kmc-sr">We are UNICORNS for our customers, committed to overdelivering on experience and service.</span><span class="kmc-fx" aria-hidden="true" data-text="We are UNICORNS for our customers, committed to overdelivering on experience and service."></span></p>
+      <h2 class="kmc-h"><span class="kmc-sr">What we learned</span><span class="kmc-fx" aria-hidden="true" data-text="What we learned"></span></h2>
+      <p class="kmc-p"><span class="kmc-sr">What keeps these businesses busy — and what keeps their owners up at night.</span><span class="kmc-fx" aria-hidden="true" data-text="What keeps these businesses busy — and what keeps their owners up at night."></span></p>
     </article>
     <article class="kmc-ch kmc-ch--l">
-      <h2 class="kmc-h"><span class="kmc-sr">The Partnership</span><span class="kmc-fx" aria-hidden="true" data-text="The Partnership"></span></h2>
-      <p class="kmc-p"><span class="kmc-sr">Partner with us and achieve your business goals with our unparalleled support and powerhouse coaching and resources.</span><span class="kmc-fx" aria-hidden="true" data-text="Partner with us and achieve your business goals with our unparalleled support and powerhouse coaching and resources."></span></p>
+      <h2 class="kmc-h"><span class="kmc-sr">What changed</span><span class="kmc-fx" aria-hidden="true" data-text="What changed"></span></h2>
+      <p class="kmc-p"><span class="kmc-sr">Today, AI can teach anyone the basics. What it can’t do is know your industry, build the system, and make sure it actually works.</span><span class="kmc-fx" aria-hidden="true" data-text="Today, AI can teach anyone the basics. What it can’t do is know your industry, build the system, and make sure it actually works."></span></p>
     </article>
 
-    <!-- SECTION 2 -->
+    <!-- …the camera pushes through, the sphere rises wrapped in ten years of school footage (“then”), and the headline decodes. -->
     <div class="kmc-s2">
-      <h2 class="kmc-h kmc-h--s2"><span class="kmc-sr">Helping you provide value is our secret sauce</span><span class="kmc-fx" aria-hidden="true" data-text="Helping you provide value is our secret sauce"></span></h2>
-      <p class="kmc-p"><span class="kmc-sr">We listen. We research. We care. And that provides you with systems and resources that simply put – WORK.</span><span class="kmc-fx" aria-hidden="true" data-text="We listen. We research. We care. And that provides you with systems and resources that simply put – WORK."></span></p>
+      <h2 class="kmc-h kmc-h--s2"><span class="kmc-sr">We used to teach it. Now we do it.</span><span class="kmc-fx" aria-hidden="true" data-text="We used to teach it. Now we do it."></span></h2>
+      <p class="kmc-p"><span class="kmc-sr">That’s what we do now: build the system, check it, and keep it running.</span><span class="kmc-fx" aria-hidden="true" data-text="That’s what we do now: build the system, check it, and keep it running."></span></p>
     </div>
-    <a class="kmc-cta2" href="https://kivimedia.co/wizard-os/">Learn about the Wizard OS <span aria-hidden="true">→</span></a>
+    <a class="kmc-cta2" href="#km-s34">See what we build <span aria-hidden="true">→</span></a>
 
-    <!-- SECTION 2 · services showcase — revealed after the filmstrip, same cards in the same order -->
-    <div class="kmc-svc" role="region" aria-label="Featured services">
-      <div class="kmc-svc-label">
-        <h3 class="kmc-svc-title">Featured Services</h3>
-        <p class="kmc-svc-hint"><span class="kmc-svc-hint-m">Swipe to explore</span></p>
-      </div>
-      <ul class="kmc-svc-row">
-        <li class="kmc-svc-item"><a class="kmc-svc-card" href="https://kidsentertainerhub.com/kea"><span class="kmc-svc-media"><img src="assets/image-10.jpg" alt="A kids entertainer in a red waistcoat showing a card trick to a group of laughing children" width="1619" height="971" style="object-position:44% 30%" decoding="async"></span><span class="kmc-svc-cap"><span class="kmc-svc-name">Kids Entertainer Academy</span><span class="kmc-svc-tag">01 · KEA</span></span></a></li>
-        <li class="kmc-svc-item"><a class="kmc-svc-card" href="https://balloonartistcollege.com/club"><span class="kmc-svc-media"><img src="assets/image-11.jpg" alt="A balloon artist assembling a large organic balloon installation in sage, blush and cream" width="1619" height="971" style="object-position:52% 40%" decoding="async"></span><span class="kmc-svc-cap"><span class="kmc-svc-name">Balloon Artist College</span><span class="kmc-svc-tag">02 · BAC</span></span></a></li>
-        <li class="kmc-svc-item"><a class="kmc-svc-card" href="https://floralshoppodcast.com/"><span class="kmc-svc-media"><img src="assets/image-12.jpg" alt="A florist in an apron recording a podcast at a wooden table surrounded by flowers" width="1619" height="971" style="object-position:40% 34%" decoding="async"></span><span class="kmc-svc-cap"><span class="kmc-svc-name">Floral Shop Podcast</span><span class="kmc-svc-tag">03 · FSP</span></span></a></li>
+    <!-- SECTION 2 · Then / Now — scrubbed after the filmstrip: each “then” is struck through, a gold line runs
+         through the sphere, and the “now” decodes on the other side. -->
+    <div class="kmc-tn" role="region" aria-label="Then and now">
+      <p class="kmc-tn-k kmc-tn-k--then" aria-hidden="true">Then</p>
+      <p class="kmc-tn-k kmc-tn-k--now" aria-hidden="true">Now</p>
+      <ul class="kmc-tn-rows">
+        <li class="kmc-tn-row"><span class="kmc-tn-then"><span class="kmc-sr">Then: </span>Courses you had to finish<i class="kmc-tn-x" aria-hidden="true"></i></span><i class="kmc-tn-link" aria-hidden="true"></i><span class="kmc-tn-now"><span class="kmc-sr">Now: Systems that run without you</span><span class="kmc-fx" aria-hidden="true" data-text="Systems that run without you"></span></span></li>
+        <li class="kmc-tn-row"><span class="kmc-tn-then"><span class="kmc-sr">Then: </span>Templates you had to fill<i class="kmc-tn-x" aria-hidden="true"></i></span><i class="kmc-tn-link" aria-hidden="true"></i><span class="kmc-tn-now"><span class="kmc-sr">Now: Pages and videos made for you</span><span class="kmc-fx" aria-hidden="true" data-text="Pages and videos made for you"></span></span></li>
+        <li class="kmc-tn-row"><span class="kmc-tn-then"><span class="kmc-sr">Then: </span>Tips on getting more bookings<i class="kmc-tn-x" aria-hidden="true"></i></span><i class="kmc-tn-link" aria-hidden="true"></i><span class="kmc-tn-now"><span class="kmc-sr">Now: Calls answered and bookings made</span><span class="kmc-fx" aria-hidden="true" data-text="Calls answered and bookings made"></span></span></li>
       </ul>
     </div>
 
-    <!-- fixed UI -->
+    <!-- fixed UI · trust strip -->
     <div class="kmc-meta">
-      <p>Kivi Media</p>
-      <p>Podcasts &amp; schools for event professionals</p>
-      <a class="kmc-more" href="#schools">Learn More <span aria-hidden="true">→</span></a>
+      <p>Trusted by event pros since 2015</p>
+      <p class="kmc-meta-c">KEA <i>·</i> BAC <i>·</i> FSP</p>
     </div>
     <div class="kmc-progress" aria-hidden="true"><i></i></div>
     <div class="kmc-grain" aria-hidden="true"></div>

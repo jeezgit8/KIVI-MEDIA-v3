@@ -7,7 +7,7 @@
   "use strict";
   var root = document.getElementById("km-header");
   if (!root || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-  var logo = root.querySelector(".kh-logo-i"), links = [].slice.call(root.querySelectorAll(".kh-nav a"));
+  var logo = root.querySelector(".kh-logo-i"), links = [].slice.call(root.querySelectorAll(".kh-nav a, .kh-book"));
   var t0 = Date.now();
   (function wait() {
     if (!window.gsap) { if (Date.now() - t0 < 12000) return setTimeout(wait, 80); return; }

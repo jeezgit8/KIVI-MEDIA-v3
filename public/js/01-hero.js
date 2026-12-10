@@ -149,7 +149,7 @@
       [].forEach.call(b.querySelectorAll(".kmc-fx"), function (fx) { decode(fx, 0, .38, 0); });
       gsap.to(b, { opacity: 0, duration: .3, delay: .3, overwrite: true });
     }
-    var CH = [[.05, .22], [.24, .41], [.43, .585]];
+    var CH = [[.065, .22], [.24, .41], [.43, .585]];   // first chapter waits for the hero copy and cards to clear
     var current = -1;
     function setActive(i) {
       if (i === current) return;
@@ -232,11 +232,13 @@
       var dust = new T.Points(dg, new T.PointsMaterial({ color: 0xd8cbb6, size: .045, transparent: true, opacity: .55, depthWrite: false }));
       world.add(dust);
 
-      // sphere with rim light
+      // sphere with rim light. uNow (Section 2 “Then → Now”): the rim turns gold, a fine system grid lights up and a
+      // scan band sweeps the surface — the same object, now running.
+      var sphereU = { uNow: { value: 0 }, uT: { value: 0 } };
       var sphere = new T.Mesh(new T.SphereGeometry(1.7, 96, 64), new T.ShaderMaterial({
-        uniforms: {},
+        uniforms: sphereU,
         vertexShader: "varying vec3 vN;varying vec2 vUv;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
-        fragmentShader: "varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.028,.026,.024)+dif*vec3(.075,.068,.06)+g*.03;col+=fr*vec3(.62,.57,.5)*.85;gl_FragColor=vec4(col,1.);}"
+        fragmentShader: "uniform float uNow;uniform float uT;varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.028,.026,.024)+dif*vec3(.075,.068,.06)+g*.03;vec3 gold=vec3(.91,.71,.42);col+=fr*mix(vec3(.62,.57,.5)*.85,gold*1.05,uNow);float la=abs(fract(vUv.y*16.)-.5),lo=abs(fract(vUv.x*32.)-.5);float grid=max(smoothstep(.465,.5,la),smoothstep(.47,.5,lo));float scan=exp(-pow((fract(vUv.y-uT*.05)-.5)*22.,2.));col+=uNow*gold*(grid*.16*(.35+dif+fr)+scan*.28*(.25+dif));gl_FragColor=vec4(col,1.);}"
       }));
       sphere.position.set(0, -10, 0); sphere.visible = false;
       scene.add(sphere);
@@ -286,12 +288,15 @@
           M.compose(P, Q, S); cubes.setMatrixAt(i, M);
         }
         cubes.instanceMatrix.needsUpdate = true;
+        cam.position.x = s.px * .45; cam.position.y = -s.py * .28; cam.lookAt(0, 0, 0);   // pointer parallax: the 3D world answers the mouse
+        sphereU.uNow.value = s.now; sphereU.uT.value = t;
         world.position.z = s.push * 7;            // camera push through the scene
         world.rotation.z = s.push * .05;
         dust.rotation.y = t * .01;
         sphere.visible = s.rise > .001;
         sphere.position.y = -10 + s.rise * 10.15 + (cam.aspect < .8 ? 1.1 : 0);
-        sphere.scale.setScalar(cam.aspect < .8 ? .82 : 1);
+        sphere.scale.setScalar(cam.aspect < .8 ? .82 - .16 * s.now : 1);   // phones: make room for the stacked Then/Now rows
+        if (cam.aspect < .8) sphere.position.y -= s.now * .9;
         sphere.rotation.y = t * .05;
         ribbon.visible = s.ribbon > 0 && s.ribbon < 1;
         ribbon.position.y = 6.2 - s.ribbon * 12.4 + (cam.aspect < .8 ? 1.1 : 0);
@@ -313,39 +318,67 @@
       meta.insertBefore(m, el); m.appendChild(i); i.appendChild(o); o.appendChild(el);
       metaIn.push(i); metaOut.push(o);
     });
+    /* ---------- hero copy + floating outputs ---------- */
+    var hero = q(".kmc-hero"), heroIn = [].slice.call(root.querySelectorAll(".kmc-hero .kmc-li")), heroOut = [].slice.call(root.querySelectorAll(".kmc-hero .kmc-lo"));
+    var cards = [].slice.call(root.querySelectorAll(".kmc-oc")).map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, inn: el.querySelector(".kmc-oc-in"), depth: parseFloat(el.getAttribute("data-depth")) || 1,
+               dir: (r.left + r.width / 2) < window.innerWidth / 2 ? -1 : 1 };       // which side it flies out to
+    });
+    var calOn = root.querySelectorAll(".kmc-oc-grid i.on"), calNew = q(".kmc-oc-new"),
+        typeFx = q(".kmc-oc-type"), waveBars = root.querySelectorAll(".kmc-oc-wave i"), vidBar = q(".kmc-oc-bar i");
+    if (typeFx) { typeFx._t = typeFx.getAttribute("data-text"); typeFx._p = 0; typeFx.textContent = ""; }
+
     gsap.set(letters, { yPercent: 115, rotation: 4 });
     gsap.set(heroImg, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.08, transformOrigin: "50% 100%" });
     gsap.set(metaIn, { yPercent: 115 });
+    gsap.set(heroIn, { yPercent: 115 });
+    gsap.set(cards.map(function (c) { return c.inn; }), { opacity: 0, y: 70, z: -260, rotationX: -28, scale: .86, transformOrigin: "50% 100%" });
+    gsap.set(calOn, { "--f": 0 });
+    if (calNew) gsap.set(calNew, { opacity: 0, x: -10 });
     gsap.set(keyEl, { opacity: 0 });
     var intro = gsap.timeline({ paused: true })
       .to(keyEl, { opacity: 1, duration: 1.8, ease: "power3.inOut" }, 0)
       .to(letters, { yPercent: 0, rotation: 0, duration: 1.6, ease: "expo.out", stagger: .055 }, .05)
       .to(heroImg, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "expo.inOut" }, .2)
       .to(heroImg, { scale: 1, duration: 2.6, ease: "expo.out" }, .2)
-      .to(metaIn, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: .1 }, 1.05);
+      .to(heroIn, { yPercent: 0, duration: 1.3, ease: "expo.out", stagger: .09 }, .8)                 // eyebrow → headline → sub → CTAs
+      .to(cards.map(function (c) { return c.inn; }), { opacity: 1, y: 0, z: 0, rotationX: 0, scale: 1, duration: 1.7, ease: "expo.out", stagger: .16 }, 1.05)
+      .to(calOn, { "--f": 1, duration: .55, ease: "back.out(2.6)", stagger: { each: .07, from: "random" } }, 1.75)   // the week fills up
+      .to(calNew, { opacity: 1, x: 0, duration: .8, ease: "expo.out" }, 2.5)
+      .add(function () { if (typeFx) decode(typeFx, 1, 1.5, 0); }, 2.1)                                  // the AI's reply types itself out
+      .to(metaIn, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: .1 }, 1.25)
+      .add(startIdle, 2.4);
     heroGo = function () { heroGo = null; intro.play(0); };
     if (!preOn || heroPending) heroGo();
 
-    /* ---------- services showcase: same cards, 2× resolution, original order ---------- */
-    var svc = q(".kmc-svc"), svcRow = q(".kmc-svc-row"), svcLabel = q(".kmc-svc-label");
-    var svcItems = [].slice.call(root.querySelectorAll(".kmc-svc-item")), svcCards = [].slice.call(root.querySelectorAll(".kmc-svc-card"));
-    // the showcase cards use the photographs directly (<img> in the markup); nothing paints over them
-    var phoneQ = window.matchMedia ? matchMedia("(max-width: 767px)") : { matches: false };
-    function pickActive() {                 // phones: the card centred in the swipe gallery is the emphasised one
-      if (!phoneQ.matches) { svcRow.classList.remove("has-active"); svcCards.forEach(function (c) { c.classList.remove("is-active"); }); return; }
-      var r = svcRow.getBoundingClientRect(), mid = r.left + r.width / 2, best = null, bd = 1e9;
-      svcCards.forEach(function (c) { var b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = c; } });
-      svcCards.forEach(function (c) { c.classList.toggle("is-active", c === best); });
-      svcRow.classList.add("has-active");
+    function startIdle() {                   // gentle life once everything has landed
+      cards.forEach(function (c, i) {
+        gsap.to(c.inn, { yPercent: i % 2 ? 3.5 : -3.5, rotationZ: i % 2 ? -.8 : .8, duration: 3.2 + i * .7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      });
+      if (waveBars.length) gsap.to(waveBars, { scaleY: function () { return .2 + Math.random() * .8; }, duration: .22, ease: "sine.inOut",
+        stagger: { each: .025, repeat: -1, yoyo: true, repeatRefresh: true } });
+      if (vidBar) gsap.fromTo(vidBar, { scaleX: .05 }, { scaleX: 1, duration: 9, ease: "none", repeat: -1 });
     }
-    var pickQueued = false;
-    svcRow.addEventListener("scroll", function () { if (!pickQueued) { pickQueued = true; requestAnimationFrame(function () { pickQueued = false; pickActive(); }); } }, { passive: true });
-    window.addEventListener("resize", pickActive);
-    var svcState = -1;
+
+    /* pointer parallax: cards drift by depth, the 3D camera follows (fine pointers only) */
+    var ptr = { x: 0, y: 0 }, pp = { x: 0, y: 0 };
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      window.addEventListener("pointermove", function (e) { ptr.x = e.clientX / window.innerWidth * 2 - 1; ptr.y = e.clientY / window.innerHeight * 2 - 1; }, { passive: true });
+    }
+
+    /* ---------- Section 2 · Then / Now ---------- */
+    var tn = q(".kmc-tn"), tnKeys = [].slice.call(root.querySelectorAll(".kmc-tn-k"));
+    var tnRows = [].slice.call(root.querySelectorAll(".kmc-tn-row")).map(function (row) {
+      return { row: row, then: row.querySelector(".kmc-tn-then"), x: row.querySelector(".kmc-tn-x"),
+               link: row.querySelector(".kmc-tn-link"), fx: row.querySelector(".kmc-tn-now .kmc-fx") };
+    });
+    tnRows.forEach(function (r) { r.fx._p = -1; });
+    var tnState = -1;
 
     /* ---------- scroll master (one pinned scene, scrubbed with inertia) ---------- */
     // The original choreography keeps its exact scroll distance (BASE screens); the showcase adds EXTRA screens after it.
-    var BASE = function () { return window.innerWidth < 768 ? 6 : 7.5; }, EXTRA = function () { return window.innerWidth < 768 ? 2.2 : 2.4; };
+    var BASE = function () { return window.innerWidth < 768 ? 6 : 7.5; }, EXTRA = function () { return window.innerWidth < 768 ? 2.8 : 3; };   // EXTRA: room for the three Then/Now rows
     var KX = (BASE() + EXTRA()) / BASE();
     var target = 0, P = 0, visible = true;
     ScrollTrigger.create({
@@ -363,7 +396,25 @@
       var sink = E.in(map(P, .6, .69));
       var heroUI = 1 - E.in(map(P, .56, .62));
       var push = E.io(map(P, .6, .76));
-      var s = { P: P, chaos: chaos, push: push, rise: E.out(map(P, .72, .83)), ribbon: map(P, .79, .975) };
+      pp.x += (ptr.x - pp.x) * .06; pp.y += (ptr.y - pp.y) * .06;
+      var s = { P: P, chaos: chaos, push: push, rise: E.out(map(P, .72, .83)), ribbon: map(P, .79, .975),
+                now: E.io(map(Q, .1, .78)), px: pp.x, py: pp.y };
+
+      // ---- hero copy leaves upward through its masks; the output cards fly past the camera ----
+      var hx = E.in(map(P, .004, .045));
+      for (var h = 0; h < heroOut.length; h++) heroOut[h].style.transform = "translate3d(0," + (-hx * 115).toFixed(1) + "%,0)";
+      hero.style.visibility = hx > .995 ? "hidden" : "visible";
+      hero.style.pointerEvents = hx > .3 ? "none" : "";
+      var cx = E.in(map(P, .002, .055));
+      for (var c = 0; c < cards.length; c++) {
+        var cd = cards[c], dp = cd.depth;
+        cd.el.style.transform = "translate3d(" + (pp.x * dp * 16 + cd.dir * cx * window.innerWidth * .22).toFixed(1) + "px," +
+          (pp.y * dp * 11 - cx * 140 * dp).toFixed(1) + "px,0) rotateY(" + (pp.x * dp * 7 + cd.dir * cx * 18).toFixed(2) + "deg) rotateX(" +
+          (-pp.y * dp * 6).toFixed(2) + "deg) scale(" + (1 + cx * .55 * dp).toFixed(4) + ")";
+        cd.el.style.opacity = (1 - cx).toFixed(3);
+        cd.el.style.filter = cx > .001 ? "blur(" + (cx * 9).toFixed(1) + "px)" : "";
+        cd.el.style.visibility = cx > .995 ? "hidden" : "visible";
+      }
 
       core.style.transform = "translate(-50%," + (portrait ? "0%" : mobile ? "-62%" : "-46%") + ")";
 
@@ -393,20 +444,24 @@
       if (P >= .76) idx = 3;
       setActive(idx);
 
-      // services showcase: staggered rise + fade + scale, fully reversible with scroll
-      if (Q > 0 || svcState !== 0) {
-        for (var i = 0; i < svcItems.length; i++) {
-          var c = E.out(map(Q, .05 + i * .08, .33 + i * .08));
-          svcItems[i].style.opacity = c.toFixed(3);
-          svcItems[i].style.transform = "translateY(" + ((1 - c) * 48).toFixed(1) + "px) scale(" + (.9 + .1 * c).toFixed(4) + ")";
+      // Then / Now: per row — rise, strike the “then”, draw the gold line through the sphere, decode the “now”.
+      // Scrubbed by scroll, fully reversible.
+      if (Q > 0 || tnState !== 0) {
+        var kc = E.out(map(Q, 0, .12));
+        for (var k2 = 0; k2 < tnKeys.length; k2++) { tnKeys[k2].style.opacity = kc.toFixed(3); tnKeys[k2].style.transform = "translateY(" + ((1 - kc) * 14).toFixed(1) + "px)"; }
+        for (var i = 0; i < tnRows.length; i++) {
+          var r = tnRows[i], st0 = .06 + i * .17;
+          var rise = E.out(map(Q, st0, st0 + .12)), strike = E.io(map(Q, st0 + .08, st0 + .18)),
+              line = E.io(map(Q, st0 + .12, st0 + .27)), dec = map(Q, st0 + .19, st0 + .33);
+          r.row.style.opacity = rise.toFixed(3);
+          r.row.style.transform = "translateY(" + ((1 - rise) * 34).toFixed(1) + "px)";
+          r.x.style.transform = "scaleX(" + strike.toFixed(4) + ")";
+          r.then.style.opacity = (1 - .5 * strike).toFixed(3);
+          r.link.style.transform = "scaleX(" + line.toFixed(4) + ")";
+          if (dec !== r.fx._p) { r.fx._p = dec; paint(r.fx, dec); }
         }
-        var lc = E.out(map(Q, 0, .24));
-        svcLabel.style.opacity = lc.toFixed(3);
-        svcLabel.style.transform = "translateY(" + ((1 - lc) * 30).toFixed(1) + "px)";
-        svc.style.visibility = Q > .001 ? "visible" : "hidden";
-        svc.style.pointerEvents = Q > .3 ? "auto" : "none";
-        if (Q > 0 && svcState !== 1) { svcState = 1; pickActive(); }
-        else if (Q === 0) svcState = 0;
+        tn.style.visibility = Q > .001 ? "visible" : "hidden";
+        tnState = Q > 0 ? 1 : 0;
       }
 
       if (gl) gl(t, s);
