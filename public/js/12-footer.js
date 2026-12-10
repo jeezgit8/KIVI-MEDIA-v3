@@ -136,6 +136,6 @@
 
     var lastW = innerWidth;
     ScrollTrigger.addEventListener("refreshInit", function () { if (innerWidth !== lastW) { lastW = innerWidth; fit(); } sizeCanvas(); });
-    ScrollTrigger.sort(); ScrollTrigger.refresh();
+    (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   });
 })();

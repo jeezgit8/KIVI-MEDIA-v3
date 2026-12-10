@@ -147,6 +147,6 @@
       window.scrollTo({ top: Math.round(trig.start + (1.9 / 9.8) * (trig.end - trig.start)), behavior: "smooth" });
     });
 
-    ScrollTrigger.sort(); ScrollTrigger.refresh();
+    (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
 })();

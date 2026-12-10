@@ -88,6 +88,6 @@
       if (uiBar) uiBar.style.transform = "scaleX(" + trig.progress.toFixed(3) + ")";
     });
 
-    ScrollTrigger.sort(); ScrollTrigger.refresh();
+    (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
 })();

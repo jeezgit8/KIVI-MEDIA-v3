@@ -302,6 +302,6 @@
     var rz;
     addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { buildTicks(); sizeCanvas(); lastNx = -1; }, 120); });
 
-    ScrollTrigger.sort(); ScrollTrigger.refresh();
+    (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
 })();

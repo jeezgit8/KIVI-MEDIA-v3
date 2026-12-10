@@ -314,7 +314,7 @@
     });
 
     // Keep ScrollTrigger in page order: if the hero finishes setting up after us, re-measure.
-    function resync() { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
+    function resync() { (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh(); }
     resync();
     // Safety net: if the hero's pin appears after ours (slow connection), fix the order once it does.
     var hero = document.getElementById("km-cine"), checks = 0;
