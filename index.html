@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/src/styles/09-industries.css">
 <link rel="stylesheet" href="/src/styles/10-how-it-works.css">
 <link rel="stylesheet" href="/src/styles/11-results.css">
+<link rel="stylesheet" href="/src/styles/11b-quote.css">
 <link rel="stylesheet" href="/src/styles/12-communities.css">
 <link rel="stylesheet" href="/src/styles/13-faq.css">
 <link rel="stylesheet" href="/src/styles/14-book.css">
@@ -504,10 +505,7 @@
         </div>
       </article>
 
-      <article class="kr-card kr-quote">
-        <blockquote><p>“The KM challenge has allowed us to hyper focus on what will move our business forward at double speed.”</p></blockquote>
-        <footer class="kr-who"><img src="assets/person-wayne.jpg" width="240" height="240" alt="Wayne Moulton" loading="lazy" decoding="async"><p><b>Wayne Moulton</b><span>KM Challenge member</span></p></footer>
-      </article>
+      <!-- Wayne Moulton’s quote moved to its own section below (#km-say) -->
       <article class="kr-card kr-quote">
         <blockquote><p>“It can help set you up for sustainable success by giving you buildable skills.”</p></blockquote>
         <footer class="kr-who"><img src="assets/person-kali.jpg" width="240" height="240" alt="Kali Ann Moulton" loading="lazy" decoding="async"><p><b>Kali Ann Moulton</b><span>KM Challenge member</span></p></footer>
@@ -529,7 +527,24 @@
 
     </div>
 
-    <p class="kr-ui" aria-hidden="true"><span class="kr-ui-n"><b>01</b> / 08</span><span class="kr-ui-bar"><i></i></span></p>
+    <p class="kr-ui" aria-hidden="true"><span class="kr-ui-n"><b>01</b> / 07</span><span class="kr-ui-bar"><i></i></span></p>
+  </div>
+</section>
+
+<!-- In their words. One member quote, read at scroll speed; then the crew photo is painted in (js/09b-quote.js).
+     Without JS everything simply stacks. Lead line is draft copy, to confirm with Ziv. -->
+<section id="km-say" class="ks" aria-labelledby="ks-title">
+  <div class="ks-stage">
+    <p class="ks-eyebrow" id="ks-title">In their words</p>
+    <figure class="ks-quote">
+      <blockquote><p>“The KM challenge has allowed us to hyper focus on what will move our business forward at <em>double speed.</em>”</p></blockquote>
+      <figcaption class="ks-who"><img src="assets/person-wayne.jpg" width="240" height="240" alt="" loading="lazy" decoding="async"><span><b>Wayne Moulton</b><span>KM Challenge member</span></span></figcaption>
+    </figure>
+    <p class="ks-lead"><span class="ks-ln"><span class="ks-li">The busywork goes.</span></span> <span class="ks-ln"><em class="ks-li">The business moves.</em></span></p>
+    <div class="ks-paint">
+      <img class="ks-art" src="assets/image-15.jpg" width="1672" height="941" alt="A Kivi Media crew member in headphones sharing a laugh with a colleague backstage" style="--op:44% 50%" loading="lazy" decoding="async">
+      <canvas class="ks-canvas" aria-hidden="true"></canvas>
+    </div>
   </div>
 </section>
 
@@ -718,6 +733,7 @@
 <script src="js/07-industries.js"></script>
 <script src="js/08-how-it-works.js"></script>
 <script src="js/09-results.js"></script>
+<script src="js/09b-quote.js"></script>
 <script src="js/10-communities.js"></script>
 <script src="js/11-book.js"></script>
 <script src="js/12-footer.js"></script>

@@ -4,7 +4,7 @@
    Each host is pinned or static as its section decides; the canvas just fills it (z-index -1 in an isolated
    stacking context: above the section's background, below everything in it). */
 (function () {
-  var HOSTS = ["#km-ind .ki-stage", "#km-hiw .kw-stage", "#km-com .kco-stage", "#km-faq", "#km-footer"];
+  var HOSTS = ["#km-ind .ki-stage", "#km-hiw .kw-stage", "#km-say .ks-stage", "#km-com .kco-stage", "#km-faq", "#km-footer"];
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var t0 = Date.now();
   (function wait() {

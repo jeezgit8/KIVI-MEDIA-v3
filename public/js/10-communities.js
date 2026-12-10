@@ -34,7 +34,7 @@
     return new Promise(function (res, rej) {
       var t0 = Date.now();
       (function poll() {
-        var libs = window.gsap && window.ScrollTrigger, prev = document.getElementById("km-res");
+        var libs = window.gsap && window.ScrollTrigger, prev = document.getElementById("km-say") || document.getElementById("km-res");
         var prevPinned = libs && prev && ScrollTrigger.getAll().some(function (s) { return s.trigger === prev && s.pin; });
         if (libs && (!prev || prevPinned || Date.now() - t0 > 12000)) return res();
         if (Date.now() - t0 > 16000) return rej();
