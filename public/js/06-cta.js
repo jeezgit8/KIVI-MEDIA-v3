@@ -33,8 +33,8 @@
     return new Promise(function (res, rej) {
       var t0 = Date.now();
       (function poll() {
-        var libs = window.gsap && window.ScrollTrigger, prev = document.getElementById("km-t6");
-        var prevDone = libs && prev && (prev.classList.contains("k6--static") && Date.now() - t0 > 1500 ||
+        var libs = window.gsap && window.ScrollTrigger, prev = document.getElementById("km-res");
+        var prevDone = libs && prev && (prev.classList.contains("kr--static") && Date.now() - t0 > 1500 ||
           ScrollTrigger.getAll().some(function (st) { return st.trigger === prev && st.pin; }));
         if (libs && (!prev || prevDone || Date.now() - t0 > 12000)) return res();
         if (!libs && Date.now() - t0 > 12000) return rej();
