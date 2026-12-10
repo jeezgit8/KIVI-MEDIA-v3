@@ -1,0 +1,50 @@
+/* =====================================================================
+   KIVI MEDIA — Section 6 · Testimonials  (scoped to #km-t6)
+   Cinematic black · “Built on trust.” · Architectural Crossflow with the four
+   original square testimonial graphics as the cards.
+===================================================================== */
+#km-t6{
+  --t6-black:#0B0A09; --t6-ivory:#F3EDE4; --t6-gold:#E7B46A; --t6-sand:#BDB4A7;
+  position:relative;z-index:4;background:var(--t6-black);color:var(--t6-ivory);
+  font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+}
+#km-t6 *,#km-t6 *::before,#km-t6 *::after{box-sizing:border-box}
+#km-t6 .k6-stage{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:6svh 0 5.5svh;background:var(--t6-black)}
+/* when this section overlaps Section 5's last screen, its top edge is a soft black fade instead of a hard line */
+#km-t6.k6--overlap,#km-t6.k6--overlap .k6-stage{background:linear-gradient(180deg,rgba(11,10,9,0) 0,var(--t6-black) 38vh,var(--t6-black) 100%)}
+
+/* headline — stays put while the cards move */
+#km-t6 .k6-head{flex:0 0 auto;text-align:center;padding:0 5vw;position:relative;z-index:1}
+#km-t6 .k6-title{margin:0;font:600 clamp(44px,5.2vw,90px)/1 Poppins,system-ui,sans-serif;letter-spacing:-.045em;color:var(--t6-ivory)}
+#km-t6 .k6-tm{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .1em;margin-bottom:-.1em}
+#km-t6 .k6-ti{display:inline-block;will-change:transform}
+#km-t6 .k6-gold{color:var(--t6-gold)}
+
+/* deck: the square testimonial graphics are the cards (size set by JS as --side) */
+#km-t6 .k6-deck{position:relative;flex:1 1 auto;width:100%;min-height:0;margin-top:60px;perspective:1600px;--side:min(66svh,88vw)}
+#km-t6 .k6-card{position:absolute;left:calc(50% - var(--side) / 2);top:calc((100% - var(--side)) * var(--vy,.5));width:var(--side);height:var(--side);transform-origin:50% 50%;will-change:transform}
+#km-t6 .k6-card-in{position:absolute;inset:0;margin:0;background:none;
+  box-shadow:0 50px 100px -40px rgba(0,0,0,.85),0 18px 40px -20px rgba(0,0,0,.6),0 0 0 1px rgba(243,237,228,.06)}
+#km-t6 .k6-img{display:block;width:100%;height:100%;object-fit:contain}
+#km-t6 .k6-shade{position:absolute;inset:0;z-index:2;background:var(--t6-black);opacity:0;pointer-events:none}
+#km-t6 .k6-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* counter + progress */
+#km-t6 .k6-ui{position:absolute;left:50%;bottom:1.8svh;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:var(--t6-sand);z-index:5}
+#km-t6 .k6-num b{font-weight:500;color:var(--t6-gold)}
+#km-t6 .k6-bar{position:relative;width:72px;height:1px;background:rgba(189,180,167,.25);overflow:hidden}
+#km-t6 .k6-bar i{position:absolute;inset:0;background:var(--t6-gold);transform-origin:0 50%;transform:scaleX(0)}
+
+@media (max-width:899px){
+  #km-t6 .k6-stage{padding:5.5svh 0 6svh}
+  #km-t6 .k6-title{font-size:clamp(38px,10vw,64px)}
+  #km-t6 .k6-deck{margin-top:32px;--side:min(66svh,94vw);--vy:.3}
+  #km-t6 .k6-ui{bottom:2svh;font-size:10px}
+}
+
+/* static layout: reduced motion, no JS, or a viewport too short for the pinned sequence */
+#km-t6.k6--static .k6-stage{height:auto;overflow:visible;display:block;padding:14vh 0 12vh}
+#km-t6.k6--static .k6-deck{position:static;display:grid;gap:32px;justify-items:center;margin:60px auto 0;width:min(88vw,720px);perspective:none}
+#km-t6.k6--static .k6-card{position:relative;left:auto;top:auto;width:100%;height:auto;aspect-ratio:1/1;transform:none!important}
+#km-t6.k6--static .k6-shade,#km-t6.k6--static .k6-ui{display:none}
+@media (max-width:899px){#km-t6.k6--static .k6-deck{width:94vw;margin-top:36px;gap:20px}}
