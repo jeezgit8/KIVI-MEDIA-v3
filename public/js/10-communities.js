@@ -93,17 +93,22 @@
       }
       return { p: p, c: c };
     }
+    var sharp = [];
     function photo(img, fx, fy) {
       var cv = document.createElement("canvas"); cv.width = COLS; cv.height = ROWS;
       var x = cv.getContext("2d", { willReadFrequently: true });
       var iw = img.naturalWidth, ih = img.naturalHeight, k = Math.max(COLS / iw, ROWS / ih), dw = iw * k, dh = ih * k;
       x.drawImage(img, (COLS - dw) * fx, (ROWS - dh) * fy, dw, dh);
+      var big = document.createElement("canvas"); big.width = 1280; big.height = 800;
+      var bx = big.getContext("2d"), K = Math.max(1280 / iw, 800 / ih);
+      bx.drawImage(img, (1280 - iw * K) * fx, (800 - ih * K) * fy, iw * K, ih * K);
+      sharp.push(big);
       var d = x.getImageData(0, 0, COLS, ROWS).data, p = new Float32Array(N * 3), c = new Float32Array(N * 3);
       for (var r = 0; r < ROWS; r++) for (var q = 0; q < COLS; q++) {
         var i = r * COLS + q, o = i * 4, R = d[o] / 255, G = d[o + 1] / 255, B = d[o + 2] / 255, L = R * .299 + G * .587 + B * .114;
         p[i * 3] = (q / (COLS - 1) - .5) * GW + (rnd() - .5) * .006;
         p[i * 3 + 1] = -(r / (ROWS - 1) - .5) * GH + (rnd() - .5) * .006;
-        p[i * 3 + 2] = (L - .45) * 1.1;                                   // brighter = closer: the photo as a relief
+        p[i * 3 + 2] = (L - .45) * .5;                                   // brighter = closer: the photo as a relief
         c[i * 3] = R * .92 + L * .08; c[i * 3 + 1] = G * .92 + L * .08; c[i * 3 + 2] = B * .9 + L * .1 + .02;
       }
       return { p: p, c: c };
@@ -121,12 +126,12 @@
     var aR = new Float32Array(N); for (var i = 0; i < N; i++) aR[i] = rnd();
     geo.setAttribute("position", aA); geo.setAttribute("aB", aB); geo.setAttribute("cA", cA); geo.setAttribute("cB", cB);
     geo.setAttribute("aR", new T.BufferAttribute(aR, 1));
-    var U = { uT: { value: 0 }, uTime: { value: 0 }, uMouse: { value: new T.Vector2(99, 99) }, uMouseOn: { value: 0 }, uSize: { value: 30 }, uPR: { value: renderer.getPixelRatio() } };
+    var U = { uReveal: { value: 0 }, uT: { value: 0 }, uTime: { value: 0 }, uMouse: { value: new T.Vector2(99, 99) }, uMouseOn: { value: 0 }, uSize: { value: 30 }, uPR: { value: renderer.getPixelRatio() } };
     var mat = new T.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false,
       vertexShader: [
         "uniform float uT,uTime,uMouseOn,uSize,uPR;uniform vec2 uMouse;",
-        "attribute vec3 aB,cA,cB;attribute float aR;varying vec3 vC;varying float vF;",
+        "attribute vec3 aB,cA,cB;attribute float aR;varying vec3 vC;varying float vF,vM;",
         "void main(){",
         "  float t=clamp((uT-aR*.35)/.65,0.,1.);t=t*t*(3.-2.*t);",
         "  vec3 p=mix(position,aB,t);float mid=sin(3.14159*t);",
@@ -137,15 +142,46 @@
         "  p.xy+=normalize(d+1e-5)*f*.42;p.z+=f*.7;",
         "  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;",
         "  gl_PointSize=uSize*uPR*(1.+mid*.7+f*.8)/-mv.z;",
-        "  vC=mix(cA,cB,t)+mid*vec3(.1,.16,.0)+f*vec3(.15,.22,.0);vF=mid;",
+        "  vC=mix(cA,cB,t)+mid*vec3(.1,.16,.0)+f*vec3(.15,.22,.0);vF=mid;vM=f;",
         "}"].join("\n"),
       fragmentShader: [
-        "varying vec3 vC;varying float vF;",
+        "uniform float uReveal;varying vec3 vC;varying float vF,vM;",
         "void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;",
-        "  float a=smoothstep(.5,.38,d)*(1.-vF*.4);gl_FragColor=vec4(vC*1.08,a);}"].join("\n")
+        "  float a=smoothstep(.5,.38,d)*(1.-vF*.4)*((1.-uReveal)+uReveal*clamp(vM*1.6,0.,1.));",
+        "  if(a<.01)discard;gl_FragColor=vec4(vC*1.08,a);}"].join("\n")
     });
-    var pts = new T.Points(geo, mat); pts.frustumCulled = false;
-    var group = new T.Group(); group.add(pts); scene.add(group);
+    var pts = new T.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 2;
+    var group = new T.Group(); scene.add(group);
+
+    var planeGeo = new T.PlaneGeometry(GW, GH, mobile ? 120 : 200, mobile ? 75 : 125);
+    var photos = sharp.map(function (cv) {
+      var tex = new T.CanvasTexture(cv); tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
+      var u = { uTex: { value: tex }, uReveal: { value: 0 }, uMouse: U.uMouse, uMouseOn: U.uMouseOn, uTime: U.uTime };
+      var m = new T.Mesh(planeGeo, new T.ShaderMaterial({
+        uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide,
+        vertexShader: [
+          "uniform sampler2D uTex;varying vec2 vUv;varying vec2 vP;",
+          "void main(){vUv=uv;vec3 c=texture2D(uTex,uv).rgb;float L=dot(c,vec3(.299,.587,.114));",
+          "  vec3 p=position;p.z=(L-.45)*.22;vP=p.xy;",
+          "  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}"].join("\n"),
+        fragmentShader: [
+          "uniform sampler2D uTex;uniform float uReveal,uMouseOn,uTime;uniform vec2 uMouse;varying vec2 vUv;varying vec2 vP;",
+          "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+          "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}",
+          "void main(){",
+          "  float nz=n(vUv*vec2(14.,9.))*.55+n(vUv*vec2(46.,29.))*.3+n(vUv*vec2(150.,94.))*.15;",
+          "  float m=uMouseOn*smoothstep(.8,.12,length(vP-uMouse));",
+          "  float thr=uReveal*1.2-.1-m*1.1;",
+          "  float a=1.-smoothstep(thr-.03,thr,nz);",
+          "  float edge=a*smoothstep(thr-.09,thr-.01,nz);",
+          "  vec3 col=texture2D(uTex,vUv).rgb;col=mix(col,vec3(dot(col,vec3(.299,.587,.114))),.08)*1.02;",
+          "  col+=vec3(.776,1.,.239)*edge*1.3;",
+          "  if(a<.01)discard;gl_FragColor=vec4(col,a);}"].join("\n")
+      }));
+      m.renderOrder = 1; m.visible = false; group.add(m);
+      return m;
+    });
+    group.add(pts);
 
     var seg = -1;
     function useSegment(k) {
@@ -207,6 +243,7 @@
       a.addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: st.start + (st.end - st.start) * (1 / SEG) * .7, behavior: "smooth" }); });
     });
 
+    function sm(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
     var raf = 0, t0 = performance.now();
     function loop() { if (!raf) raf = requestAnimationFrame(frame); }
     function frame(now) {
@@ -215,6 +252,14 @@
       var k = Math.min(SEG - 1, Math.floor(s)), f = s - k, t = Math.min(1, f / .62);
       useSegment(k);
       U.uT.value = t; U.uTime.value = (now - t0) / 1000;
+      var shown = 0;
+      photos.forEach(function (m, j) {
+        var idx = j + 2, r = 0;                                   // target index of this photo
+        if (k + 1 === idx) r = sm(.72, 1, t);                     // arriving: burn in as the particles land
+        else if (k === idx) r = 1 - sm(0, .22, t);                // leaving: dissolve back into particles
+        m.material.uniforms.uReveal.value = r; m.visible = r > .001; shown = Math.max(shown, r);
+      });
+      U.uReveal.value = shown;
       setState(t > .55 ? k + 1 : k);
 
       mOn += (mAim - mOn) * .08; U.uMouseOn.value = mOn * (1 - Math.sin(Math.PI * t));   // no pushing mid-flight
