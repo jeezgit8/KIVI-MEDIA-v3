@@ -259,3 +259,9 @@ html.kmp-lock,html.kmp-lock body{overflow:hidden}
 #km-cine.kmc--static .kmc-tn-row{grid-template-columns:1fr;gap:4px;opacity:1}
 #km-cine.kmc--static .kmc-tn-then,#km-cine.kmc--static .kmc-tn-now{justify-self:start;text-align:left}
 #km-cine.kmc--static .kmc-tn-x{transform:scaleX(1)}
+
+/* portrait hover lens (js/01b-hero-scan.js) */
+#km-cine .kmc-core-in{position:relative}
+#km-cine .kmc-scan{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:none}
+#km-cine .kmc-hero-img{transition:filter 1.4s cubic-bezier(.22,1,.36,1)}
+#km-cine.kmc--scan .kmc-hero-img{filter:blur(9px) brightness(.55) saturate(.5)}
