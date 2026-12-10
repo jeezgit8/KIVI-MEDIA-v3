@@ -327,7 +327,7 @@
        This section starts exactly where Section 4's pin ends (no ivory gap, no extra scroll): it overlaps Section 4's last
        screen and stays hidden until its own pin begins. It then opens on the same circular portal Section 4 ended on. */
     var prevS = document.getElementById("km-s34"), prevStage = prevS && prevS.querySelector(".k34-stage");
-    var portalMode = !!(gl && prevS && prevS.classList.contains("k34--live") && prevStage);
+    var portalMode = !!(gl && prevS && prevS.classList.contains("k34--live") && prevStage && root.previousElementSibling === prevS);   // only when Section 4 sits directly before us (Industries now sits between)
     var portal = null, pImg = null;
     if (portalMode) {
       var lastImgs = prevS.querySelectorAll(".k34-slide-img"), src = lastImgs.length ? lastImgs[lastImgs.length - 1] : null;
