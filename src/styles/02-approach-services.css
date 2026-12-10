@@ -148,3 +148,11 @@
 @keyframes k34Live{50%{opacity:.25}}
 #km-s34 .k34-pill--ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 #km-s34 .k34-pill--ghost:hover{background:rgba(255,255,255,.12)}
+
+/* ---------- IRIS · Solutions opens straight from the hero's dive into the sphere (no Approach block before it) ---------- */
+#km-s34.k34--iris{margin-top:0;border-radius:0;background:var(--k-night);color:var(--k-cream)}
+#km-s34.k34--iris .k34-stage{border-radius:0;background:var(--k-night)}
+#km-s34.k34--overlap{background:transparent}
+#km-s34.k34--overlap:not(.k34--in) .k34-stage{visibility:hidden}
+#km-s34 .k34-iris{position:absolute;left:50%;top:50%;z-index:30;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;visibility:hidden;opacity:0;
+  border:1.5px solid rgba(231,180,106,.95);box-shadow:0 0 22px 2px rgba(231,180,106,.45),inset 0 0 26px rgba(231,180,106,.28)}

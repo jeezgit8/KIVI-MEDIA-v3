@@ -234,11 +234,11 @@
 
       // sphere with rim light. uNow (Section 2 “Then → Now”): the rim turns gold, a fine system grid lights up and a
       // scan band sweeps the surface — the same object, now running.
-      var sphereU = { uNow: { value: 0 }, uT: { value: 0 } };
+      var sphereU = { uNow: { value: 0 }, uT: { value: 0 }, uDive: { value: 0 } };
       var sphere = new T.Mesh(new T.SphereGeometry(1.7, 96, 64), new T.ShaderMaterial({
         uniforms: sphereU,
         vertexShader: "varying vec3 vN;varying vec2 vUv;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
-        fragmentShader: "uniform float uNow;uniform float uT;varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.028,.026,.024)+dif*vec3(.075,.068,.06)+g*.03;vec3 gold=vec3(.91,.71,.42);col+=fr*mix(vec3(.62,.57,.5)*.85,gold*1.05,uNow);float la=abs(fract(vUv.y*16.)-.5),lo=abs(fract(vUv.x*32.)-.5);float grid=max(smoothstep(.465,.5,la),smoothstep(.47,.5,lo));float scan=exp(-pow((fract(vUv.y-uT*.05)-.5)*22.,2.));col+=uNow*gold*(grid*.16*(.35+dif+fr)+scan*.28*(.25+dif));gl_FragColor=vec4(col,1.);}"
+        fragmentShader: "uniform float uNow;uniform float uT;uniform float uDive;varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.028,.026,.024)+dif*vec3(.075,.068,.06)+g*.03;vec3 gold=vec3(.91,.71,.42);col+=fr*mix(vec3(.62,.57,.5)*.85,gold*1.05,uNow);float la=abs(fract(vUv.y*16.)-.5),lo=abs(fract(vUv.x*32.)-.5);float grid=max(smoothstep(.465,.5,la),smoothstep(.47,.5,lo));float scan=exp(-pow((fract(vUv.y-uT*.05)-.5)*22.,2.));col+=uNow*gold*(grid*(.16+.22*uDive)*(.35+dif+fr)+scan*.28*(.25+dif));col=mix(col,vec3(.0431,.0392,.0353),smoothstep(.86,1.,uDive));gl_FragColor=vec4(col,1.);}"
       }));
       sphere.position.set(0, -10, 0); sphere.visible = false;
       scene.add(sphere);
@@ -289,14 +289,19 @@
         }
         cubes.instanceMatrix.needsUpdate = true;
         cam.position.x = s.px * .45; cam.position.y = -s.py * .28; cam.lookAt(0, 0, 0);   // pointer parallax: the 3D world answers the mouse
-        sphereU.uNow.value = s.now; sphereU.uT.value = t;
-        world.position.z = s.push * 7;            // camera push through the scene
+        sphereU.uNow.value = s.now; sphereU.uT.value = t; sphereU.uDive.value = s.dive;
+        world.position.z = s.push * 7 + s.dive * s.dive * 9;   // camera push through the scene (and on through the dive)
         world.rotation.z = s.push * .05;
         dust.rotation.y = t * .01;
         sphere.visible = s.rise > .001;
         sphere.position.y = -10 + s.rise * 10.15 + (cam.aspect < .8 ? 1.1 : 0);
         sphere.scale.setScalar(cam.aspect < .8 ? .82 - .16 * s.now : 1);   // phones: make room for the stacked Then/Now rows
         if (cam.aspect < .8) sphere.position.y -= s.now * .9;
+        if (s.dive > 0) {                                                  // the dive: centre, then grow until the camera is inside the rim
+          var dz = s.dive * s.dive * (3 - 2 * s.dive), base = sphere.scale.x;
+          sphere.position.y *= 1 - dz;
+          sphere.scale.setScalar(base + (6.6 - base) * Math.pow(s.dive, 2.2));
+        }
         sphere.rotation.y = t * .05;
         ribbon.visible = s.ribbon > 0 && s.ribbon < 1;
         ribbon.position.y = 6.2 - s.ribbon * 12.4 + (cam.aspect < .8 ? 1.1 : 0);
@@ -379,17 +384,20 @@
     /* ---------- scroll master (one pinned scene, scrubbed with inertia) ---------- */
     // The original choreography keeps its exact scroll distance (BASE screens); the showcase adds EXTRA screens after it.
     var BASE = function () { return window.innerWidth < 768 ? 6 : 7.5; }, EXTRA = function () { return window.innerWidth < 768 ? 2.8 : 3; };   // EXTRA: room for the three Then/Now rows
-    var KX = (BASE() + EXTRA()) / BASE();
+    var IRIS = function () { return window.innerWidth < 768 ? 1 : 1.15; };   // the dive into the sphere that hands over to Solutions
+    var KX = (BASE() + EXTRA()) / BASE(), TK = (BASE() + EXTRA() + IRIS()) / (BASE() + EXTRA());
     var target = 0, P = 0, visible = true;
     ScrollTrigger.create({
       trigger: root, start: "top top",
-      end: function () { KX = (BASE() + EXTRA()) / BASE(); return "+=" + (BASE() + EXTRA()) * window.innerHeight; },
+      end: function () { KX = (BASE() + EXTRA()) / BASE(); TK = (BASE() + EXTRA() + IRIS()) / (BASE() + EXTRA()); return "+=" + (BASE() + EXTRA() + IRIS()) * window.innerHeight; },
       pin: stage, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: function (st) { target = st.progress; }
     });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(root);
 
-    function apply(PR, t) {
+    function apply(PRa, t) {
+      var PR = Math.min(1, PRa * TK);         // the original + showcase progress; the dive runs after it
+      var dive = map(PRa, 1 / TK, 1);
       var P = Math.min(1, PR * KX);          // original timeline progress — unchanged mapping
       var Q = map(PR, 1 / KX, 1);           // showcase progress (after the filmstrip has gone)
       var chaos = 0;                          // hero no longer fills the 3D scene with drifting cubes (Section 2 still brings its own in)
@@ -398,7 +406,8 @@
       var push = E.io(map(P, .6, .76));
       pp.x += (ptr.x - pp.x) * .06; pp.y += (ptr.y - pp.y) * .06;
       var s = { P: P, chaos: chaos, push: push, rise: E.out(map(P, .72, .83)), ribbon: map(P, .79, .975),
-                now: E.io(map(Q, .1, .78)), px: pp.x, py: pp.y };
+                now: E.io(map(Q, .1, .78)), px: pp.x, py: pp.y, dive: dive };
+      var ui = 1 - E.in(map(dive, 0, .32));     // Section 2's copy clears as the dive begins
 
       // ---- hero copy leaves upward through its masks; the output cards fly past the camera ----
       var hx = E.in(map(P, .004, .045));
@@ -435,8 +444,10 @@
       meta.style.visibility = heroUI < .01 ? "hidden" : "visible";
       prog.style.transform = "scaleY(" + P.toFixed(4) + ")";
       var ctaOn = map(P, .82, .86);
-      cta2.style.opacity = ctaOn.toFixed(3);
-      cta2.style.pointerEvents = ctaOn > .5 ? "auto" : "none";
+      cta2.style.opacity = (ctaOn * ui).toFixed(3);
+      s2.style.filter = ui < 1 ? "opacity(" + ui.toFixed(3) + ")" : "";
+      prog.parentNode.style.opacity = ui.toFixed(3);
+      cta2.style.pointerEvents = ctaOn * ui > .5 ? "auto" : "none";
       cta2.style.visibility = ctaOn < .01 ? "hidden" : "visible";
 
       var idx = -1;
@@ -460,7 +471,9 @@
           r.link.style.transform = "scaleX(" + line.toFixed(4) + ")";
           if (dec !== r.fx._p) { r.fx._p = dec; paint(r.fx, dec); }
         }
-        tn.style.visibility = Q > .001 ? "visible" : "hidden";
+        tn.style.visibility = Q > .001 && ui > .005 ? "visible" : "hidden";
+        tn.style.opacity = ui.toFixed(3);
+        tn.style.transform = ui < 1 ? (mobile ? "" : "translateY(-50%) ") + "scale(" + (1 + .08 * (1 - ui)).toFixed(4) + ")" : "";
         tnState = Q > 0 ? 1 : 0;
       }
 

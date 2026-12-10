@@ -58,8 +58,19 @@
         reveal = q(".k34-reveal"), head4 = q(".k34-s4-head"), slides = qa(".k34-slide"),
         car = q(".k34-car"), countCur = q(".k34-count-cur"), bar = q(".k34-bar i");
 
+    // Without the Approach block (structure doc: Solutions follows Section 2 directly) the stage opens straight on
+    // Solutions, through a gold iris that continues the hero's dive into the sphere.
+    var hasS3 = !!(s3 && statement && card);
+    var heroEl = document.getElementById("km-cine");
+    function overlap() {          // sit over the hero's last screen, so our pin starts the instant the hero's pin ends
+      var on = !hasS3 && heroEl && !heroEl.classList.contains("kmc--static") && ScrollTrigger.getAll().some(function (st) { return st.trigger === heroEl && st.pin; });
+      root.style.marginTop = on ? (-innerHeight) + "px" : "";
+      root.classList.toggle("k34--overlap", !!on);
+    }
+    if (!hasS3) { root.classList.add("k34--iris"); ScrollTrigger.addEventListener("refreshInit", overlap); overlap(); }
+
     /* ---- split the statement into masked words ---- */
-    (function split(p) {
+    if (hasS3) (function split(p) {
       p.setAttribute("aria-label", p.textContent.replace(/\s+/g, " ").trim());
       var out = "";
       [].forEach.call(p.childNodes, function (n) {
@@ -73,7 +84,7 @@
       });
       p.innerHTML = out;
     })(statement);
-    var words = qa(".k34-wi", statement);
+    var words = hasS3 ? qa(".k34-wi", statement) : [];
 
     /* ---- Section 4 carousel: one circular thumbnail per service, built from the slides (same photo, order, names) ---- */
     var thumbs = slides.map(function (sl, j) {
@@ -92,11 +103,11 @@
     thumbs.forEach(function (b, j) { b.addEventListener("click", function () { goTo(j); }); });
 
     /* ---- entrance: Section 3 slides over Section 2, copy rises in ---- */
-    gsap.from(words, {
+    if (hasS3) gsap.from(words, {
       yPercent: 115, duration: 1.1, ease: "power3.out", stagger: .028,
       scrollTrigger: { trigger: root, start: "top 72%", toggleActions: "play none none reverse" }
     });
-    gsap.from([q(".k34-card-in"), top3], {
+    if (hasS3) gsap.from([q(".k34-card-in"), top3], {
       y: 50, autoAlpha: 0, duration: 1.1, ease: "power3.out", stagger: .08,
       scrollTrigger: { trigger: root, start: "top 72%", toggleActions: "play none none reverse" }
     });
@@ -107,12 +118,14 @@
       var phone = ctx.conditions.phone;
       var FROM = phone ? { left: "6%", top: "20.5%", width: "88%", height: "30%" } : { left: "4%", top: "24%", width: "38%", height: "46%" };
       var TO = { left: "0%", top: "0%", width: "100%", height: "100%" };   // full-bleed: 100vw × 100svh, no frame, no corners
-      gsap.set(card, FROM);
+      if (hasS3) gsap.set(card, FROM);
       var img = function (k) { return q(".k34-shot img", steps[k]); };
       var parts = function (k) { return caps[k].children; };
 
       var tl = gsap.timeline({ defaults: { ease: "none" } });
       var t = 0, marks = [];
+      var C = { a: 0, copy0: 0, intro: 0, out: 0, ex: 0, rec: 0, circ: 0, ir: 0 };
+      if (hasS3) {
 
       // A · hold the intro, square off the sheet's top corners as it locks
       tl.to(stage, { borderRadius: 0, duration: .35 }, 0);
@@ -143,20 +156,21 @@
           .fromTo(ticks[k], { scaleX: 0 }, { scaleX: 1, duration: STEP }, s0);
       }
       t += steps.length * STEP;
+      }
 
       // D · circular entrance into Section 4 (a true clip-path mask from the viewport centre; Section 3 stays visible behind it)
-      var R0 = t + .1;
-      tl.to([parts(caps.length - 1), tickBox], { autoAlpha: 0, duration: .3 }, R0)
-        .fromTo(reveal, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 1.45, ease: "power2.inOut" }, R0 + .1)
-        .set(reveal, { clipPath: "none" }, R0 + 1.56)
+      //     Without Section 3 this is the iris: a gold ring opens from the centre of the darkness the hero dived into.
+      var R0 = hasS3 ? t + .1 : -.1, IR = hasS3 ? 1.45 : 1.4;
+      if (hasS3) tl.to([parts(caps.length - 1), tickBox], { autoAlpha: 0, duration: .3 }, R0)
         .to(card, { scale: .94, duration: 1.35, ease: "power2.in" }, R0 + .1)
-        .fromTo(q(".k34-slide-img", slides[0]), { scale: 1.1 }, { scale: 1, duration: 1.7, ease: "power2.out" }, R0 + .1)
-        .set(s3, { autoAlpha: 0 }, R0 + 1.6)
+        .set(s3, { autoAlpha: 0 }, R0 + 1.6);
+      tl.to(C, { ir: 1, duration: IR, ease: "power2.inOut" }, R0 + .1)
+        .fromTo(q(".k34-slide-img", slides[0]), { scale: hasS3 ? 1.1 : 1.22 }, { scale: 1, duration: IR + .25, ease: "power2.out" }, R0 + .1)
         .fromTo(head4, { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: .5, ease: "power2.out" }, R0 + 1.2);
       var S0 = R0 + 1.2;
 
       // E · the carousel: C.a is the active position (0 → 4). Everything below is derived from it, so it all moves as one.
-      var C = { a: 0, copy0: 0, intro: 0, out: 0, ex: 0, rec: 0, circ: 0 }, TR = 1.1, HOLD = 1.5, centres = [];
+      var TR = 1.1, HOLD = 1.5, centres = [];
       tl.to(C, { copy0: 1, duration: .55, ease: "power2.out" }, R0 + 1.1)            // first title arrives as the circle nears full screen
         .to(C, { intro: 1, duration: .9, ease: "power2.out" }, R0 + 1.65);          // thumbnails glide in once the photo is established
       t = R0 + 1.65 + .9;
@@ -186,6 +200,7 @@
       // the portal's final diameter = Section 5's sphere at 85% of its size (it then moves forward to 100%), same camera maths as #km-brand
       var portalD = function (W, H) { var ph = W / H < .8, d = ph ? 15.5 : 12, r = 1.7 * (ph ? .82 : 1) * .85; return Math.tan(Math.asin(r / d)) / Math.tan(21 * Math.PI / 180) * H; };
       var dim = q(".k34-dim") || (function () { var e = document.createElement("div"); e.className = "k34-dim"; e.setAttribute("aria-hidden", "true"); reveal.insertBefore(e, car); return e; })();
+      var iris = !hasS3 && (q(".k34-iris") || (function () { var e = document.createElement("div"); e.className = "k34-iris"; e.setAttribute("aria-hidden", "true"); stage.appendChild(e); return e; })());
       var ring = q(".k34-ring") || (function () { var e = document.createElement("div"); e.className = "k34-ring"; e.setAttribute("aria-hidden", "true"); stage.appendChild(e); return e; })();
       var shades = qa(".k34-slide-shade");
       // where the photo's focal point (data-focus, else its object-position) sits on screen → shift that brings it to the centre
@@ -242,8 +257,16 @@
         bar.style.transform = "scaleX(" + clamp((tl.time() - S0) / (Send - S0)).toFixed(4) + ")";
 
         // ---- portal: recession (scale 1 → .85, tilt back ≤ 7°, rounding) then rectangle → circle at the exact centre ----
-        stage.style.background = tl.time() > R0 + 1.55 ? "#0B0A09" : "";                  // near-black behind Section 4 — no ivory exposure
-        var rec = C.rec, cc = C.circ;
+        if (hasS3) stage.style.background = tl.time() > R0 + 1.55 ? "#0B0A09" : "";      // near-black behind Section 4 — no ivory exposure
+        var rec = C.rec, cc = C.circ, ir = C.ir;
+        // ---- the iris: a circular mask from the viewport centre, its edge traced by a thin gold ring ----
+        var irR = ir * Math.hypot(W, H) * .52;
+        if (iris) {
+          var ia = ir <= 0 || ir >= 1 ? 0 : Math.min(1, ir * 9) * (1 - E3(map01(ir, .55, 1)));
+          iris.style.opacity = ia.toFixed(3);
+          iris.style.visibility = ia > .002 ? "visible" : "hidden";
+          iris.style.width = iris.style.height = (irR * 2).toFixed(1) + "px";
+        }
         if (rec > 0 || cc > 0) {
           var D = portalD(W, H), sc0 = 1 - .15 * rec, scl = sc0 + (1 - sc0) * cc, rot = 7 * rec * (1 - cc);
           var ix = cc * (W - D) / 2, iy = cc * (H - D) / 2, r0 = 26 * rec, rad = r0 + cc * (D / 2 - r0);
@@ -254,9 +277,12 @@
           var ro = E3(map01(cc, .55, 1)) * .55;
           ring.style.opacity = ro.toFixed(3);
           ring.style.width = ring.style.height = D.toFixed(1) + "px";
-        } else if (reveal.style.transform) {
-          reveal.style.transform = ""; reveal.style.clipPath = reveal.style.webkitClipPath = "none"; dim.style.opacity = "0"; ring.style.opacity = "0";
-          shades.forEach(function (sh) { sh.style.opacity = ""; });
+        } else {
+          if (reveal.style.transform) {
+            reveal.style.transform = ""; dim.style.opacity = "0"; ring.style.opacity = "0";
+            shades.forEach(function (sh) { sh.style.opacity = ""; });
+          }
+          reveal.style.clipPath = reveal.style.webkitClipPath = ir >= 1 ? "none" : "circle(" + irR.toFixed(1) + "px at 50% 50%)";
         }
       }
       tl.eventCallback("onUpdate", render);
@@ -265,7 +291,9 @@
         trigger: root, start: "top top",
         end: function () { return "+=" + (t * (phone ? .46 : .5)) * innerHeight; },
         pin: stage, pinSpacing: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
-        animation: tl
+        animation: tl,
+        onToggle: function (st) { root.classList.toggle("k34--in", st.isActive || st.progress > 0); },   // hidden while it slides over the hero's last screen
+        onRefresh: function (st) { root.classList.toggle("k34--in", st.progress > 0); }
       });
 
       render();
@@ -276,7 +304,13 @@
         var y = trig.start + (centres[j] / tl.duration()) * (trig.end - trig.start);
         window.scrollTo({ top: Math.round(y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       };
-      return function () { removeEventListener("resize", render); goTo = function () {}; };
+      function toFirst(e) {
+        var a = e.target.closest && e.target.closest('a[href="#solutions"], a[href="#km-s34"]');
+        if (!a) return;
+        e.preventDefault(); goTo(0);
+      }
+      document.addEventListener("click", toFirst);
+      return function () { removeEventListener("resize", render); document.removeEventListener("click", toFirst); goTo = function () {}; };
     });
 
     // Keep ScrollTrigger in page order: if the hero finishes setting up after us, re-measure.
