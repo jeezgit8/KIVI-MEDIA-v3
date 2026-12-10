@@ -162,3 +162,10 @@
   #km-ind .ki-door-lb strong{font-size:30px}
   #km-ind .ki-door-lb em{font-size:12px}
 }
+
+/* portal entrance (07-industries.js): pinned over Solutions' last frame, so no sheet edge and no background of its own outside the stage */
+#km-ind.ki--portal{background:transparent;border-radius:0}
+#km-ind.ki--portal .ki-stage{border-radius:0}
+#km-ind .ki-gate{transform-origin:50% 50%}
+#km-ind .ki-ring{position:absolute;left:50%;top:50%;z-index:30;width:0;height:0;transform:translate(-50%,-50%);border-radius:50%;
+  box-shadow:inset 0 0 0 1px rgba(198,255,61,.55);opacity:0;pointer-events:none}

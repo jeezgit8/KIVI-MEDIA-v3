@@ -192,6 +192,13 @@
         .to(C, { circ: 1, duration: 1.05, ease: "power2.inOut" }, t + 1.3);
       t += 2.45;
 
+      // G · the portal holds still while Industries pins over it and opens out of it (07-industries.js).
+      //     TAILH is that overlap in viewport heights; Industries reads it to place itself.
+      var TAILH = phone ? .9 : 1, TAIL = TAILH / (phone ? .46 : .5);
+      tl.to({}, { duration: TAIL }, t);
+      t += TAIL;
+      window.kmPortal = { tail: TAILH, stage: stage, d: function () { return portalD(innerWidth, innerHeight); } };
+
       /* the invisible curve: x = ±Dx·d(1.15−.15d), y = Y0 + K·d^1.6  (d = distance from centre in slots) */
       var GEO = phone ? { Y0: .28, Dx: .34, K: .085 } : { Y0: .33, Dx: .27, K: .115 };
       var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };

@@ -263,7 +263,9 @@
       show(first, false, first === 0);
     }
 
-    /* ---- the gate: four industry doors rise as the sheet arrives, then fold into the first photo ---- */
+    /* ---- the gate: Solutions ends on a round portal. Industries pins over it, the four industry doors
+       dissolve in inside that circle, the circle opens to full screen as the camera pulls back, then the
+       doors fold into the first photo. Nothing slides up: the screen never scrolls between the two. ---- */
     var mobile = innerWidth < 761;
     var gate = document.createElement("div");
     gate.className = "ki-gate"; gate.setAttribute("aria-hidden", "true");
@@ -279,6 +281,9 @@
       return { el: d, img: im, sh: d.querySelector(".ki-door-sh"), lb: d.querySelector(".ki-door-lb") };
     });
     stage.appendChild(gate);
+    var ring = document.createElement("div");
+    ring.className = "ki-ring"; ring.setAttribute("aria-hidden", "true");
+    stage.appendChild(ring);
     var firstPhoto = panels[0].querySelector(".ki-photo");
 
     function renderGate(rise, g) {
@@ -289,9 +294,9 @@
         var d = doors[i], up = 1 - Math.pow(1 - clamp(rise * 1.25 - i * .08), 3);
         c = i ? smooth(clamp((g - (N - 1 - i) * .07) / .42)) : 0;              // the last door folds first
         d.el.style.flexGrow = i ? (1 - c).toFixed(4) : "1";
-        d.el.style.transform = "translate3d(0," + ((1 - up) * (34 + i * 16) + c * 22).toFixed(2) + "%,0)";
+        d.el.style.transform = "translate3d(0," + ((1 - up) * (9 + i * 7) + c * 22).toFixed(2) + "%,0)";
         d.img.style.transform = "scale(" + (1.22 - .22 * up + .06 * (1 - b)).toFixed(4) + ")";
-        d.lb.style.opacity = (i ? 1 - c * 1.6 : 1 - clamp((g - .22) / .25)) * clamp(up * 1.4 - .3);
+        d.lb.style.opacity = (i ? 1 - c * 1.6 : 1 - clamp((g - .22) / .25)) * clamp(up * 1.4 - .3) * smooth((openP - .45) / .4);   // no cut-off labels inside the small portal
         d.lb.style.transform = "translate3d(0," + ((1 - up) * 30).toFixed(1) + "px,0)";
       }
       var sr = stage.getBoundingClientRect(), r = firstPhoto.getBoundingClientRect();
@@ -304,36 +309,72 @@
       gate.style.opacity = (1 - clamp((g - .93) / .07)).toFixed(3);
     }
 
-    var riseP = 0, gateP = 0;
-    function introLen() { return innerHeight * (mobile ? .9 : 1.15); }
+    /* ---- the portal: a circle the size of Solutions' last frame, opening to cover the screen ---- */
+    var portal = window.kmPortal && window.kmPortal.stage && window.kmPortal.stage.isConnected ? window.kmPortal : null;
+    if (portal) root.classList.add("ki--portal");
+    function overlap() { return portal ? portal.tail * innerHeight : 0; }
+    function easeIO(t) { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function renderPortal(op, fade) {
+      if (!portal || op >= 1) {
+        stage.style.clipPath = stage.style.webkitClipPath = "";
+        stage.style.opacity = ""; stage.style.visibility = "";
+        ring.style.opacity = "0"; gate.style.transform = "";
+        return;
+      }
+      var W = innerWidth, H = innerHeight, e = easeIO(op);
+      var R0 = portal.d() / 2, R1 = Math.hypot(W, H) / 2 + 2, R = R0 + (R1 - R0) * e;
+      stage.style.clipPath = stage.style.webkitClipPath = "circle(" + R.toFixed(1) + "px at 50% 50%)";
+      stage.style.opacity = fade.toFixed(3);
+      stage.style.visibility = fade > .002 ? "visible" : "hidden";
+      ring.style.width = ring.style.height = (R * 2).toFixed(1) + "px";
+      ring.style.opacity = (.55 * fade * (1 - smooth((op - .25) / .6))).toFixed(3);
+      gate.style.transform = "scale(" + (1 + .6 * (1 - e)).toFixed(4) + ")";     // close up inside the portal → the full four doors
+    }
+
+    var riseP = 0, gateP = 0, openP = 1, fadeP = 1;
+    function introLen() { return overlap() + innerHeight * (mobile ? .9 : 1.15); }
     function mainLen() { return N * (mobile ? .8 : .9) * innerHeight; }
     function frac() { var I = introLen(); return I / (I + mainLen()); }
-    function fromRaw(raw) { var f = frac(); gateP = clamp(raw / f); return clamp((raw - f) / (1 - f)); }
+    function fromRaw(raw) {
+      var I = introLen(), T = overlap(), a = raw * (I + mainLen());
+      if (T) {
+        fadeP = smooth((a - .08 * T) / (.24 * T));          // a short still beat first, so Solutions has settled; the swap happens at the portal's size
+        openP = clamp((a - .28 * T) / (.72 * T));           // then it opens, fully open exactly as Solutions unpins underneath
+        riseP = clamp((a - .1 * T) / (.85 * T));
+      } else { fadeP = openP = riseP = 1; }
+      gateP = clamp((a - T) / (I - T));
+      var f = frac();
+      return clamp((raw - f) / (1 - f));
+    }
     function toRaw(s) { var f = frac(); return f + s * (1 - f); }
+    function render() { renderPortal(openP, fadeP); renderGate(riseP, gateP); }
+
+    // sit over Solutions' last screen plus its hold, so this pin starts as the hold starts
+    function place() {
+      if (!portal) return;
+      root.style.marginTop = -Math.round(portal.stage.offsetHeight + overlap()) + "px";
+    }
+    ScrollTrigger.addEventListener("refreshInit", place);
+    place();
 
     buildTicks(); sizeCanvas();
     show(0, true);
-    ScrollTrigger.create({
-      trigger: root, start: "top bottom", end: "top top",
-      onUpdate: function (st) { riseP = st.progress; renderGate(riseP, gateP); },
-      onRefresh: function (st) { riseP = st.progress; renderGate(riseP, gateP); }
-    });
     var trig = ScrollTrigger.create({
       trigger: root, start: "top top",
       end: function () { return "+=" + Math.round(introLen() + mainLen()); },
       pin: stage, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: function (st) {
-        target = fromRaw(st.progress); renderGate(riseP, gateP);
+        target = fromRaw(st.progress); render();
         if (!introDone && gateP > .7) intro();
       },
-      onRefresh: function (st) { target = fromRaw(st.progress); buildTicks(); sizeCanvas(); lastNx = -1; renderGate(riseP, gateP); },
+      onRefresh: function (st) { target = fromRaw(st.progress); buildTicks(); sizeCanvas(); lastNx = -1; render(); },
       snap: {
         snapTo: [0].concat(centres.map(function (_, i) { return toRaw((i + .26) / N); }), [1]),   // both lengths scale with the viewport, so these hold
         duration: { min: .25, max: .7 }, delay: .18, ease: "power2.inOut", directional: true
       }
     });
     target = P = fromRaw(trig.progress);
-    renderGate(riseP, gateP);
+    render();
     if (gateP > .7) intro();
     gsap.ticker.add(frame);
 
@@ -360,7 +401,7 @@
     });
 
     var rz;
-    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { mobile = innerWidth < 761; buildTicks(); sizeCanvas(); lastNx = -1; renderGate(riseP, gateP); }, 120); });
+    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { mobile = innerWidth < 761; buildTicks(); sizeCanvas(); lastNx = -1; render(); }, 120); });
 
     (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
