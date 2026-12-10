@@ -1,2 +1,7 @@
 /* Page base */
 html,body{margin:0;background:#07080c}
+
+/* Ambient cubes and star dust behind some sections (js/13-ambient.js).
+   isolation makes the host its own stacking context, so z-index:-1 sits above its background, below its content. */
+.km-amb-host{position:relative;isolation:isolate}
+.km-amb{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.85}
