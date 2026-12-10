@@ -141,3 +141,10 @@
 #km-s34.k34--static .k34-reveal{position:relative;clip-path:none}
 #km-s34.k34--static .k34-s4-head{position:relative;left:auto;right:auto;top:auto;padding:10vh 6vw 4vh;background:var(--k-night)}
 #km-s34.k34--static .k34-slide{position:relative;visibility:visible;opacity:1;height:88vh;min-height:560px}
+/* rebrand · Solutions: status chips (Live / Coming soon) and the waitlist button */
+#km-s34 .k34-status{display:inline-block;margin-left:10px;padding:5px 9px 4px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.75);vertical-align:1px}
+#km-s34 .k34-status--live{border-color:var(--k-gold);background:var(--k-gold);color:var(--k-night)}
+#km-s34 .k34-status--live::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--k-night);vertical-align:1px;animation:k34Live 1.6s ease-in-out infinite}
+@keyframes k34Live{50%{opacity:.25}}
+#km-s34 .k34-pill--ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+#km-s34 .k34-pill--ghost:hover{background:rgba(255,255,255,.12)}
