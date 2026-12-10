@@ -533,9 +533,12 @@
   </div>
 </section>
 
-<!-- Communities: the schools and podcast, kept secondary on purpose. -->
+<!-- Communities. With WebGL the three photos are rebuilt from particles (js/10-communities.js); otherwise a plain list. -->
 <section id="km-com" class="kco" aria-labelledby="kco-title">
   <span id="communities" class="kco-anchor" aria-hidden="true"></span>
+  <div class="kco-stage">
+  <canvas class="kco-gl" aria-hidden="true"></canvas>
+  <p class="kco-count" aria-hidden="true"><span class="kco-cur">01</span> / 03</p>
   <div class="kco-wrap">
     <header class="kco-head">
       <p class="kco-eyebrow">Communities</p>
@@ -577,6 +580,7 @@
         <img src="assets/image-19.jpg" width="1536" height="1024" alt="" loading="lazy" decoding="async" style="--op:62% 40%">
       </div>
     </div>
+  </div>
   </div>
 </section>
 
