@@ -141,3 +141,24 @@
 @media (prefers-reduced-motion:reduce){
   #km-ind .ki-dot,#km-ind .ki-status--live::before{animation:none}
 }
+
+/* the gate (js/07-industries.js): four doors, one per industry, that fold into the first photo */
+#km-ind .ki-gate{position:absolute;inset:0;z-index:20;display:flex;overflow:hidden;background:var(--i-bg);pointer-events:none}
+#km-ind .ki-door{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;will-change:transform}
+#km-ind .ki-door + .ki-door{box-shadow:-1px 0 0 rgba(7,8,12,.9)}
+#km-ind .ki-door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%);transform-origin:var(--op,50% 50%)}
+#km-ind .ki-door::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,8,12,.2),rgba(7,8,12,0) 35%,rgba(7,8,12,.55)),linear-gradient(90deg,rgba(7,8,12,.35),rgba(7,8,12,0) 45%)}
+#km-ind .ki-door-sh{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,8,12,0) 40%,rgba(7,8,12,.8))}
+#km-ind .ki-door-lb{position:absolute;z-index:2;left:clamp(16px,1.8vw,28px);right:clamp(12px,1.4vw,22px);bottom:clamp(22px,5vh,52px);display:flex;flex-direction:column;gap:8px}
+#km-ind .ki-door-lb b{font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--i-sig)}
+#km-ind .ki-door-lb strong{font:700 clamp(26px,3vw,52px)/.9 "Space Grotesk",Inter,sans-serif;letter-spacing:-.05em;color:var(--i-ink);white-space:nowrap}
+#km-ind .ki-door-lb em{font:400 14px/1.35 Inter,system-ui,sans-serif;font-style:normal;color:rgba(238,240,244,.72);max-width:18em}
+#km-ind.ki--static .ki-gate{display:none}
+@media (max-width:760px){
+  #km-ind .ki-gate{flex-direction:column}
+  #km-ind .ki-door + .ki-door{box-shadow:0 -1px 0 rgba(7,8,12,.9)}
+  #km-ind .ki-door-lb{bottom:14px;gap:5px}
+  #km-ind .ki-door-lb strong{font-size:30px}
+  #km-ind .ki-door-lb em{font-size:12px}
+}

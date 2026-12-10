@@ -139,7 +139,7 @@
         photo: p.querySelector(".ki-photo")
       };
     }
-    function show(i, instant) {
+    function show(i, instant, keepPhoto) {
       if (i === cur) return;
       var from = cur;
       cur = i;
@@ -163,6 +163,8 @@
       gsap.killTweensOf([P.sub, P.words, P.sol]);
       if (instant) { P.photo.style.clipPath = P.photo.style.webkitClipPath = ""; return; }
 
+      if (keepPhoto) P.photo.style.clipPath = P.photo.style.webkitClipPath = "";   // the gate's door has just landed on it
+      else {
       var n = innerWidth < 761 ? 6 : 10, o = { p: 0 };
       P.photo.style.clipPath = P.photo.style.webkitClipPath = blindsClip(0, n);
       clipTween = gsap.to(o, {
@@ -174,6 +176,7 @@
         }
       });
       gsap.fromTo(P.photo.querySelectorAll("img"), { scale: 1.12 }, { scale: 1, duration: 1.6, ease: "expo.out" });
+      }
       decode(P.name, .85);
       gsap.fromTo(P.sub, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: .6, ease: "power3.out" });
       gsap.fromTo(P.words, { yPercent: 115 }, { yPercent: 0, duration: .9, ease: "expo.out", stagger: .028, delay: .12 });
@@ -256,30 +259,87 @@
         onComplete: function () { lastNx = -1; } });
       introDone = true;
       cur = -1;
-      show(Math.max(0, Math.round(needleAt(P) * N - .5)));
+      var first = Math.max(0, Math.round(needleAt(P) * N - .5));
+      show(first, false, first === 0);
     }
+
+    /* ---- the gate: four industry doors rise as the sheet arrives, then fold into the first photo ---- */
+    var mobile = innerWidth < 761;
+    var gate = document.createElement("div");
+    gate.className = "ki-gate"; gate.setAttribute("aria-hidden", "true");
+    var doors = panels.map(function (p, i) {
+      var img = p.querySelector(".ki-photo img"), d = document.createElement("div");
+      d.className = "ki-door";
+      d.innerHTML = '<img alt="" decoding="async"><span class="ki-door-sh"></span><span class="ki-door-lb"><b>0' + (i + 1) + "</b><strong></strong><em></em></span>";
+      var im = d.querySelector("img");
+      im.src = img.getAttribute("src"); im.style.setProperty("--op", img.style.getPropertyValue("--op") || "50% 50%");
+      d.querySelector("strong").textContent = p.querySelector(".ki-name").textContent;
+      d.querySelector("em").textContent = p.querySelector(".ki-sub").textContent.replace(/^0\d/, "");
+      gate.appendChild(d);
+      return { el: d, img: im, sh: d.querySelector(".ki-door-sh"), lb: d.querySelector(".ki-door-lb") };
+    });
+    stage.appendChild(gate);
+    var firstPhoto = panels[0].querySelector(".ki-photo");
+
+    function renderGate(rise, g) {
+      var c, i, b = 1 - Math.pow(1 - clamp((g - .32) / .68), 3);            // b: door 1 travels into the photo frame
+      gate.style.visibility = g >= 1 ? "hidden" : "visible";
+      if (g >= 1) return;
+      for (i = 0; i < N; i++) {
+        var d = doors[i], up = 1 - Math.pow(1 - clamp(rise * 1.25 - i * .08), 3);
+        c = i ? smooth(clamp((g - (N - 1 - i) * .07) / .42)) : 0;              // the last door folds first
+        d.el.style.flexGrow = i ? (1 - c).toFixed(4) : "1";
+        d.el.style.transform = "translate3d(0," + ((1 - up) * (34 + i * 16) + c * 22).toFixed(2) + "%,0)";
+        d.img.style.transform = "scale(" + (1.22 - .22 * up + .06 * (1 - b)).toFixed(4) + ")";
+        d.lb.style.opacity = (i ? 1 - c * 1.6 : 1 - clamp((g - .22) / .25)) * clamp(up * 1.4 - .3);
+        d.lb.style.transform = "translate3d(0," + ((1 - up) * 30).toFixed(1) + "px,0)";
+      }
+      var sr = stage.getBoundingClientRect(), r = firstPhoto.getBoundingClientRect();
+      var t = (r.top - sr.top) * b, l = (r.left - sr.left) * b, rt = (sr.right - r.right) * b, bt = (sr.bottom - r.bottom) * b;
+      gate.style.inset = t.toFixed(1) + "px " + rt.toFixed(1) + "px " + bt.toFixed(1) + "px " + l.toFixed(1) + "px";
+      gate.style.borderRadius = (16 * b).toFixed(1) + "px";
+      // colour grades down to the panel's midnight look as it lands
+      doors[0].img.style.filter = "saturate(" + (1 - .45 * b).toFixed(3) + ") contrast(" + (1 + .08 * b).toFixed(3) + ") brightness(" + (1 - .18 * b).toFixed(3) + ")";
+      doors[0].sh.style.opacity = (1 - b).toFixed(3);
+      gate.style.opacity = (1 - clamp((g - .93) / .07)).toFixed(3);
+    }
+
+    var riseP = 0, gateP = 0;
+    function introLen() { return innerHeight * (mobile ? .9 : 1.15); }
+    function mainLen() { return N * (mobile ? .8 : .9) * innerHeight; }
+    function frac() { var I = introLen(); return I / (I + mainLen()); }
+    function fromRaw(raw) { var f = frac(); gateP = clamp(raw / f); return clamp((raw - f) / (1 - f)); }
+    function toRaw(s) { var f = frac(); return f + s * (1 - f); }
 
     buildTicks(); sizeCanvas();
     show(0, true);
+    ScrollTrigger.create({
+      trigger: root, start: "top bottom", end: "top top",
+      onUpdate: function (st) { riseP = st.progress; renderGate(riseP, gateP); },
+      onRefresh: function (st) { riseP = st.progress; renderGate(riseP, gateP); }
+    });
     var trig = ScrollTrigger.create({
       trigger: root, start: "top top",
-      end: function () { return "+=" + (N * (innerWidth < 761 ? .8 : .9)) * innerHeight; },
+      end: function () { return "+=" + Math.round(introLen() + mainLen()); },
       pin: stage, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: function (st) { target = st.progress; },
-      onRefresh: function (st) { target = st.progress; buildTicks(); sizeCanvas(); lastNx = -1; },
+      onUpdate: function (st) {
+        target = fromRaw(st.progress); renderGate(riseP, gateP);
+        if (!introDone && gateP > .7) intro();
+      },
+      onRefresh: function (st) { target = fromRaw(st.progress); buildTicks(); sizeCanvas(); lastNx = -1; renderGate(riseP, gateP); },
       snap: {
-        snapTo: [0].concat(centres.map(function (_, i) { return (i + .26) / N; }), [1]),
+        snapTo: [0].concat(centres.map(function (_, i) { return toRaw((i + .26) / N); }), [1]),   // both lengths scale with the viewport, so these hold
         duration: { min: .25, max: .7 }, delay: .18, ease: "power2.inOut", directional: true
       }
     });
-    target = P = trig.progress;
-    ScrollTrigger.create({ trigger: root, start: "top 62%", once: true, onEnter: intro });
-    if (trig.progress > 0 || root.getBoundingClientRect().top < innerHeight * .62) intro();
+    target = P = fromRaw(trig.progress);
+    renderGate(riseP, gateP);
+    if (gateP > .7) intro();
     gsap.ticker.add(frame);
 
     /* ---- station buttons: jump to that industry ---- */
     function goTo(i) {
-      var y = trig.start + ((i + .26) / N) * (trig.end - trig.start);
+      var y = trig.start + toRaw((i + .26) / N) * (trig.end - trig.start);
       window.scrollTo({ top: Math.round(y), behavior: "smooth" });
     }
     tabs.forEach(function (t, i) {
@@ -300,7 +360,7 @@
     });
 
     var rz;
-    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { buildTicks(); sizeCanvas(); lastNx = -1; }, 120); });
+    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { mobile = innerWidth < 761; buildTicks(); sizeCanvas(); lastNx = -1; renderGate(riseP, gateP); }, 120); });
 
     (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
