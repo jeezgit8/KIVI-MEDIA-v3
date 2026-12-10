@@ -1,6 +1,0 @@
-/* =====================================================================
-   KIVI MEDIA — Footer (scoped to #km-footer). Accessible brand label only;
-   no visible height, so the page ends at the interactive KIVI MEDIA composition.
-===================================================================== */
-#km-footer{position:relative;margin:0;padding:0;height:0;overflow:hidden;background:#0b0a09}
-#km-footer .kf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

@@ -1,0 +1,46 @@
+/* Final CTA with the booking form (#km-cta) */
+#km-cta{
+  --b-bg:#c6ff3d; --b-ink:#07080c; --b-soft:rgba(7,8,12,.62); --b-line:rgba(7,8,12,.2); --e:cubic-bezier(.22,1,.36,1);
+  position:relative; z-index:8; margin-top:-28px; border-radius:28px 28px 0 0;
+  background:var(--b-bg); color:var(--b-ink);
+  font:400 16px/1.55 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+}
+#km-cta *,#km-cta *::before,#km-cta *::after{box-sizing:border-box}
+#km-cta p,#km-cta h2{margin:0}
+#km-cta .kb-wrap{max-width:1280px;margin:0 auto;padding:clamp(88px,14vh,160px) 4vw clamp(96px,15vh,170px);
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:6vw;align-items:start}
+#km-cta .kb-title{font:700 clamp(44px,5.6vw,96px)/.92 "Space Grotesk",Inter,sans-serif;letter-spacing:-.055em;max-width:8.5em}
+#km-cta .kb-body{margin-top:28px;max-width:25em;font:500 clamp(17px,1.3vw,20px)/1.45 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+#km-cta .kb-small{margin-top:18px;color:var(--b-soft);font-size:14px}
+
+#km-cta .kb-form{display:grid;gap:18px;padding:clamp(24px,2.6vw,36px);border-radius:20px;background:#07080c;color:#eef0f4}
+#km-cta .kb-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#km-cta .kb-f{display:grid;gap:8px;font-size:13px;font-weight:500;color:#9aa1ae}
+#km-cta .kb-f input,#km-cta .kb-f select{width:100%;height:50px;padding:0 14px;border:1px solid rgba(238,240,244,.14);border-radius:10px;background:#10131a;color:#eef0f4;
+  font:400 16px/1 Inter,system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none}
+#km-cta .kb-f select{padding-right:38px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa1ae' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+#km-cta .kb-f select:invalid{color:#6b7280}
+#km-cta .kb-f option{color:#eef0f4;background:#10131a}
+#km-cta .kb-f input:focus,#km-cta .kb-f select:focus{border-color:#c6ff3d;box-shadow:0 0 0 3px rgba(198,255,61,.18)}
+#km-cta .kb-f.is-bad input,#km-cta .kb-f.is-bad select{border-color:#ff7a6b}
+#km-cta .kb-foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+#km-cta .kb-btn{height:54px;padding:0 28px;border:0;border-radius:999px;background:#c6ff3d;color:#07080c;cursor:pointer;
+  font:600 16px/1 Inter,system-ui,sans-serif;transition:transform .3s var(--e),background .2s}
+#km-cta .kb-btn:hover{background:#d4ff6a}
+#km-cta .kb-btn:active{transform:scale(.97)}
+#km-cta .kb-btn:focus-visible{outline:2px solid #c6ff3d;outline-offset:3px}
+#km-cta .kb-btn[disabled]{opacity:.6;cursor:default}
+#km-cta .kb-msg{font-size:14px;color:#9aa1ae}
+#km-cta .kb-msg.is-bad{color:#ff9a8d}
+@media (max-width:900px){
+  #km-cta .kb-wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+}
+@media (max-width:560px){
+  #km-cta{margin-top:-22px;border-radius:22px 22px 0 0}
+  #km-cta .kb-wrap{padding-left:16px;padding-right:16px}
+  #km-cta .kb-copy{padding:0 6px}
+  #km-cta .kb-row{grid-template-columns:1fr}
+  #km-cta .kb-form{padding:22px 18px}
+}

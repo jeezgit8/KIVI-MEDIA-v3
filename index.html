@@ -21,8 +21,9 @@
 <link rel="stylesheet" href="/src/styles/10-how-it-works.css">
 <link rel="stylesheet" href="/src/styles/11-results.css">
 <link rel="stylesheet" href="/src/styles/12-communities.css">
-<link rel="stylesheet" href="/src/styles/05-cta.css">
-<link rel="stylesheet" href="/src/styles/06-footer.css">
+<link rel="stylesheet" href="/src/styles/13-faq.css">
+<link rel="stylesheet" href="/src/styles/14-book.css">
+<link rel="stylesheet" href="/src/styles/15-footer.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@1,300&display=swap">
 <link rel="stylesheet" href="/src/styles/07-page-base.css">
 </head>
@@ -580,70 +581,134 @@
   </div>
 </section>
 
-<!-- ===== NEW · Section 7 — Final CTA ===== -->
-<!-- =====================================================================
-  KIVI MEDIA — Section 7 · Final CTA · “Layered Cinematic Takeover”
-  Revealed from the right edge through a horizontal clipping mask that widens
-  right → left over Testimonials (the CTA is never scaled). Three independent layers:
-    1 · background  — Section 2's background (black, lift, glitter-cube field, dust, vignette, grain)
-    2 · #kc-horizon — the Obsidian Horizon: dark sphere + thin gold rim (kept as its own element,
-                      animatable with GSAP / ScrollTrigger, e.g. for a future footer transition)
-    3 · content     — eyebrow, headline, description, CTA
-  Then, still pinned, the closing signature: the content exits, #kc-horizon rises and shrinks into
-  Section 2's circle, and the circle follows the cursor (or finger) as a lens that uncovers a hidden,
-  metallic KIVI MEDIA wordmark letter by letter. The page ends here.
-  Scoped to #km-cta.
-  ▸ CTA link: set the button's href to your contact / consultation page.
-  ▸ data-hold / data-hold-phone: how long (in screens) Testimonials stays pinned
-    under the expanding mask — read by the Testimonials block. Leave as is.
-====================================================================== -->
-<section id="km-cta" class="kc--static" aria-labelledby="kc-title" data-hold="0.98" data-hold-phone="0.91">
-  <div class="kc-stage">
-    <div class="kc-card">
-      <div class="kc-bg" aria-hidden="true">
-        <div class="kc-lift"></div>
-        <canvas class="kc-gl"></canvas>
-        <div class="kc-vig"></div>
-        <div class="kc-grain"></div>
-      </div>
-      <div class="kc-horizon" id="kc-horizon" aria-hidden="true">
-        <div class="kc-par">
-          <div class="kc-amb"></div>
-          <div class="kc-sphere"><div class="kc-rim"></div><div class="kc-ring"></div></div>
-        </div>
-        <div class="kc-line"></div>
-      </div>
-      <!-- the hidden KIVI MEDIA wordmark: invisible until the moving circle uncovers it (clipped to the circle) -->
-      <div class="kc-wm kc-wm--gold" aria-hidden="true"><span class="kc-wm-m"><span class="kc-wm-l">K</span></span><span class="kc-wm-m"><span class="kc-wm-l">I</span></span><span class="kc-wm-m"><span class="kc-wm-l">V</span></span><span class="kc-wm-m"><span class="kc-wm-l">I</span></span><span class="kc-wm-sp"></span><span class="kc-wm-m"><span class="kc-wm-l">M</span></span><span class="kc-wm-m"><span class="kc-wm-l">E</span></span><span class="kc-wm-m"><span class="kc-wm-l">D</span></span><span class="kc-wm-m"><span class="kc-wm-l">I</span></span><span class="kc-wm-m"><span class="kc-wm-l">A</span></span></div>
-      <!-- closing signature: the KM logo above the circle + the design credit (independent of the circle and lens) -->
-      <div class="kc-sign">
-        <div class="kc-logo"><div class="kc-logo-i"><img src="assets/image-08.png" width="209" height="120" alt="Kivi Media logo" loading="lazy" decoding="async"></div></div>
-        <span class="kc-rule" aria-hidden="true"></span>
-        <p class="kc-credit"><span class="kc-cm"><span class="kc-ci">Designed by <b>Zivi Kivi</b></span></span></p>
-      </div>
-      <div class="kc-content">
-        <div class="kc-top">
-          <p class="kc-eyebrow"><span class="kc-m"><span class="kc-i">Every great idea starts somewhere.</span></span></p>
-          <h2 class="kc-title" id="kc-title"><span class="kc-m"><span class="kc-i">What’s your</span></span> <span class="kc-m"><span class="kc-i"><em>next big thing</em><span class="kc-q">?</span></span></span></h2>
-        </div>
-        <div class="kc-bottom">
-          <p class="kc-desc"><span class="kc-m"><span class="kc-i">Your vision. Our expertise. Let’s make it happen.</span></span></p>
-          <div class="kc-btn-wrap"><a class="kc-btn" href="#contact"><span class="kc-btn-t">Start a conversation</span><span class="kc-arrow" aria-hidden="true">↗</span></a></div><!-- ▸ set href to your contact / consultation page -->
-        </div>
-      </div>
+<!-- FAQ. Native <details name> keeps one answer open at a time, no JS. -->
+<section id="km-faq" class="kq" aria-labelledby="kq-title">
+  <div class="kq-wrap">
+    <header class="kq-head">
+      <p class="kq-eyebrow">FAQ</p>
+      <h2 class="kq-title" id="kq-title">Questions owners ask us</h2>
+      <p class="kq-note">Something else on your mind? Ask us on the call.</p>
+    </header>
+    <div class="kq-list">
+      <details class="kq-item" name="kq" open>
+        <summary><span>Do I need to know anything about AI?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>No. We build it, run it and explain it in plain language.</p></div>
+      </details>
+      <details class="kq-item" name="kq">
+        <summary><span>Will it sound like a robot?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>Every message, page and video is reviewed by a person before it goes out, and you approve it.</p></div>
+      </details>
+      <details class="kq-item" name="kq">
+        <summary><span>How long does setup take?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>It depends on what we’re building. You’ll get a timeline on the first call, before you commit to anything.</p></div><!-- TODO: per-product setup times once confirmed (e.g. BloomLine: X days) -->
+      </details>
+      <details class="kq-item" name="kq">
+        <summary><span>What does it cost?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>Pricing depends on the solution. We’ll give you a clear quote on the first call.</p></div>
+      </details>
+      <details class="kq-item" name="kq">
+        <summary><span>What if I’m already using Keap or another CRM?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>We can move you over. That’s one of our core services.</p></div>
+      </details>
+      <details class="kq-item" name="kq">
+        <summary><span>Do you still run the schools?</span><i aria-hidden="true"></i></summary>
+        <div class="kq-a"><p>Yes. KEA, BAC and FSP are still active for owners who want to learn. <a href="#communities">See the communities</a></p></div>
+      </details>
     </div>
   </div>
 </section>
 
-<!-- ===== NEW · Footer ===== -->
-<!-- =====================================================================
-  KIVI MEDIA — Footer (scoped to #km-footer)
-  The site's closing composition is the interactive KIVI MEDIA signature at the end of the
-  Final CTA block, so this footer carries no visible layout of its own — only an accessible
-  brand label (it takes no space). The page ends at the bottom of that composition.
-====================================================================== -->
-<footer id="km-footer" aria-label="Site footer">
-  <p class="kf-sr">Kivi Media</p>
+<!-- Final CTA. The form has no backend yet: set data-endpoint once the booking tool is chosen. -->
+<section id="km-cta" class="kb" aria-labelledby="kb-title">
+  <div class="kb-wrap">
+    <div class="kb-copy">
+      <h2 class="kb-title" id="kb-title">Tell us what’s eating your week.</h2>
+      <p class="kb-body">Book a 20-minute call. We’ll tell you honestly whether we can help, and what we’d build first.</p>
+      <p class="kb-small">A person on our team reads every request.</p>
+    </div>
+    <form class="kb-form" data-endpoint="" novalidate>
+      <div class="kb-row">
+        <label class="kb-f"><span>Name</span><input name="name" type="text" autocomplete="name" required></label>
+        <label class="kb-f"><span>Business name</span><input name="business" type="text" autocomplete="organization" required></label>
+      </div>
+      <div class="kb-row">
+        <label class="kb-f"><span>Industry</span>
+          <select name="industry" required>
+            <option value="" selected disabled>Choose one</option>
+            <option>Florist</option>
+            <option>AV &amp; sound</option>
+            <option>Kids entertainer or balloon artist</option>
+            <option>Coach</option>
+            <option>Other event business</option>
+          </select>
+        </label>
+        <label class="kb-f"><span>Biggest bottleneck</span>
+          <select name="bottleneck" required>
+            <option value="" selected disabled>Choose one</option>
+            <option>Missed calls</option>
+            <option>Not enough leads</option>
+            <option>Sales follow-up</option>
+            <option>Content</option>
+            <option>Moving off Keap</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="kb-f"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <div class="kb-foot">
+        <button class="kb-btn" type="submit">Book my call</button>
+        <p class="kb-msg" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Footer. Social links and the contact email are placeholders until we have the real ones. -->
+<footer id="km-footer" class="kf">
+  <div class="kf-wrap">
+    <div class="kf-top">
+      <div class="kf-brand">
+        <p class="kf-name">Kivi Media</p>
+        <p class="kf-pos">Sales, booking and content systems for event businesses. Built with AI, checked by people.</p>
+        <a class="kf-book" href="#km-cta">Book a 20-minute call</a>
+      </div>
+      <nav class="kf-cols" aria-label="Footer">
+        <div class="kf-col"><p class="kf-h">Solutions</p><ul>
+          <li><a href="#solutions">Never miss a booking call</a></li>
+          <li><a href="#solutions">Get noticed by new clients</a></li>
+          <li><a href="#solutions">Sell more without more staff</a></li>
+          <li><a href="#solutions">Leave Keap</a></li>
+          <li><a href="#solutions">Content that keeps posting</a></li>
+          <li><a href="#solutions">Seasonal campaigns</a></li>
+        </ul></div>
+        <div class="kf-col"><p class="kf-h">Industries</p><ul>
+          <li><a href="#industries">Florists</a></li>
+          <li><a href="#industries">AV &amp; sound</a></li>
+          <li><a href="#industries">Entertainers</a></li>
+          <li><a href="#industries">Coaches</a></li>
+        </ul></div>
+        <div class="kf-col"><p class="kf-h">Communities</p><ul>
+          <li><a href="https://kidsentertainerhub.com/kea" target="_blank" rel="noopener">Kids Entertainer Academy</a></li>
+          <li><a href="https://balloonartistcollege.com/club" target="_blank" rel="noopener">Balloon Artist College</a></li>
+          <li><a href="https://floralshoppodcast.com/" target="_blank" rel="noopener">Floral Shop Podcast</a></li>
+        </ul></div>
+        <div class="kf-col"><p class="kf-h">Contact</p><ul>
+          <li><a href="#" class="kf-tbc">Email address</a></li><!-- TODO: real contact email -->
+          <li><a href="#" class="kf-tbc">Facebook</a></li><!-- TODO -->
+          <li><a href="#" class="kf-tbc">Instagram</a></li><!-- TODO -->
+          <li><a href="#" class="kf-tbc">X</a></li><!-- TODO -->
+        </ul></div>
+      </nav>
+    </div>
+    <div class="kf-bar">
+      <p class="kf-brands">BloomLine <span>by Kivi</span> · Booster Monster <span>by Kivi</span> · TCE <span>by Kivi</span></p>
+      <p class="kf-legal">© 2026 Kivi Media · UK &amp; Israel · <a href="#" class="kf-tbc">Privacy</a> · <a href="#" class="kf-tbc">Terms</a></p>
+    </div>
+  </div>
+  <div class="kf-stage" aria-hidden="true">
+    <canvas class="kf-fx"></canvas>
+    <p class="kf-mark"><span class="kf-l"><span class="kf-li">K</span></span><span class="kf-l"><span class="kf-li">I</span></span><span class="kf-l"><span class="kf-li">V</span></span><span class="kf-l"><span class="kf-li">I</span></span><span class="kf-l"><span class="kf-li">M</span></span><span class="kf-l"><span class="kf-li">E</span></span><span class="kf-l"><span class="kf-li">D</span></span><span class="kf-l"><span class="kf-li">I</span></span><span class="kf-l"><span class="kf-li">A</span></span></p>
+  </div>
 </footer>
 
 <script src="js/02-header-entrance.js"></script>
@@ -652,6 +717,7 @@
 <script src="js/08-how-it-works.js"></script>
 <script src="js/09-results.js"></script>
 <script src="js/10-communities.js"></script>
-<script src="js/06-cta.js"></script>
+<script src="js/11-book.js"></script>
+<script src="js/12-footer.js"></script>
 </body>
 </html>
