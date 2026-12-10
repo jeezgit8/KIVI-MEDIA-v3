@@ -184,7 +184,7 @@
         var iw = s.img.naturalWidth, ih = s.img.naturalHeight, k = Math.max(508 / iw, 306 / ih), dw = iw * k, dh = ih * k;
         x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
         x.drawImage(s.img, 2 + (508 - dw) * s.fx, 2 + (306 - dh) * s.fy, dw, dh);
-      } else { x.fillStyle = "#1a1714"; x.fillRect(0, 0, 512, 310); }
+      } else { x.fillStyle = "#12151b"; x.fillRect(0, 0, 512, 310); }
       x.restore();
     }
 
@@ -198,23 +198,23 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
       renderer.setClearColor(0x000000, 0);
       var scene = new T.Scene();
-      scene.fog = new T.Fog(0x0b0a09, 9, 32);
+      scene.fog = new T.Fog(0x07080c, 9, 32);
       var cam = new T.PerspectiveCamera(42, 1, .1, 80);
       cam.position.set(0, 0, 12);
-      scene.add(new T.AmbientLight(0xfff1dc, .35));
-      var key = new T.DirectionalLight(0xffd9a3, 1.15); key.position.set(0, 8, 4); scene.add(key);
+      scene.add(new T.AmbientLight(0xf2f4f8, .35));
+      var key = new T.DirectionalLight(0xe8ecf4, 1.15); key.position.set(0, 8, 4); scene.add(key);
       var rim = new T.DirectionalLight(0xbfc8d6, .55); rim.position.set(-6, -2, -6); scene.add(rim);
       var R = rng(5);
 
       // glitter texture for the cubes
       var gc = document.createElement("canvas"); gc.width = gc.height = 128;
-      var gx = gc.getContext("2d"); gx.fillStyle = "#26231f"; gx.fillRect(0, 0, 128, 128);
-      for (var i = 0; i < 1100; i++) { var v = (40 + Math.random() * 170) | 0; gx.fillStyle = "rgb(" + v + "," + ((v * .94) | 0) + "," + ((v * .86) | 0) + ")"; gx.fillRect(Math.random() * 128, Math.random() * 128, 1, 1); }
+      var gx = gc.getContext("2d"); gx.fillStyle = "#1b1f27"; gx.fillRect(0, 0, 128, 128);
+      for (var i = 0; i < 1100; i++) { var v = (40 + Math.random() * 170) | 0; gx.fillStyle = "rgb(" + ((v * .9) | 0) + "," + ((v * .94) | 0) + "," + v + ")"; gx.fillRect(Math.random() * 128, Math.random() * 128, 1, 1); }
       var gtex = new T.CanvasTexture(gc);
 
       var world = new T.Group(); scene.add(world);
       var N = mobile ? 60 : 150, data = [];
-      var cubes = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ map: gtex, color: 0x8d847a, roughness: .5, metalness: .55 }), N);
+      var cubes = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ map: gtex, color: 0x7d8390, roughness: .5, metalness: .55 }), N);
       cubes.instanceMatrix.setUsage(T.DynamicDrawUsage);
       var order = []; for (i = 0; i < N; i++) order.push(i);
       order.sort(function () { return R() - .5; });
@@ -229,7 +229,7 @@
       var D = mobile ? 260 : 700, pos = new Float32Array(D * 3);
       for (i = 0; i < D; i++) { pos[i * 3] = (R() * 2 - 1) * 16; pos[i * 3 + 1] = (R() * 2 - 1) * 9; pos[i * 3 + 2] = -24 + R() * 30; }
       var dg = new T.BufferGeometry(); dg.setAttribute("position", new T.BufferAttribute(pos, 3));
-      var dust = new T.Points(dg, new T.PointsMaterial({ color: 0xd8cbb6, size: .045, transparent: true, opacity: .55, depthWrite: false }));
+      var dust = new T.Points(dg, new T.PointsMaterial({ color: 0xc9ced8, size: .045, transparent: true, opacity: .55, depthWrite: false }));
       world.add(dust);
 
       // sphere with rim light. uNow (Section 2 “Then → Now”): the rim turns gold, a fine system grid lights up and a
@@ -238,7 +238,7 @@
       var sphere = new T.Mesh(new T.SphereGeometry(1.7, 96, 64), new T.ShaderMaterial({
         uniforms: sphereU,
         vertexShader: "varying vec3 vN;varying vec2 vUv;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
-        fragmentShader: "uniform float uNow;uniform float uT;uniform float uDive;varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.028,.026,.024)+dif*vec3(.075,.068,.06)+g*.03;vec3 gold=vec3(.91,.71,.42);col+=fr*mix(vec3(.62,.57,.5)*.85,gold*1.05,uNow);float la=abs(fract(vUv.y*16.)-.5),lo=abs(fract(vUv.x*32.)-.5);float grid=max(smoothstep(.465,.5,la),smoothstep(.47,.5,lo));float scan=exp(-pow((fract(vUv.y-uT*.05)-.5)*22.,2.));col+=uNow*gold*(grid*(.16+.22*uDive)*(.35+dif+fr)+scan*.28*(.25+dif));col=mix(col,vec3(.0431,.0392,.0353),smoothstep(.86,1.,uDive));gl_FragColor=vec4(col,1.);}"
+        fragmentShader: "uniform float uNow;uniform float uT;uniform float uDive;varying vec3 vN;varying vec2 vUv;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){vec3 n=normalize(vN);float fr=pow(1.-max(dot(n,vV),0.),2.6);float dif=max(dot(n,normalize(vec3(.35,.85,.45))),0.);float g=h(floor(vUv*vec2(900.,450.)));vec3 col=vec3(.018,.02,.028)+dif*vec3(.05,.058,.075)+g*.03;vec3 gold=vec3(.776,1.,.239);col+=fr*mix(vec3(.55,.58,.64)*.85,gold*1.05,uNow);float la=abs(fract(vUv.y*16.)-.5),lo=abs(fract(vUv.x*32.)-.5);float grid=max(smoothstep(.465,.5,la),smoothstep(.47,.5,lo));float scan=exp(-pow((fract(vUv.y-uT*.05)-.5)*22.,2.));col+=uNow*gold*(grid*(.16+.22*uDive)*(.35+dif+fr)+scan*.28*(.25+dif));col=mix(col,vec3(.0275,.0314,.047),smoothstep(.86,1.,uDive));gl_FragColor=vec4(col,1.);}"
       }));
       sphere.position.set(0, -10, 0); sphere.visible = false;
       scene.add(sphere);
@@ -258,7 +258,7 @@
 
       var ribbon = new T.Group(); ribbon.visible = false; scene.add(ribbon);
       var K = 15, RAD = mobile ? 2.2 : 2.75, cardGeo = new T.PlaneGeometry(1.98, 1.2);
-      var backMat = new T.MeshBasicMaterial({ color: 0x141210, side: T.BackSide, fog: false });
+      var backMat = new T.MeshBasicMaterial({ color: 0x0b0d12, side: T.BackSide, fog: false });
       for (i = 0; i < K; i++) {
         var u = i / (K - 1), a = u * Math.PI * 3.2;
         var m = new T.Mesh(cardGeo, new T.MeshBasicMaterial({ map: texs[i % 3].t, side: T.FrontSide, transparent: true, fog: false }));

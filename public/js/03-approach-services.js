@@ -134,7 +134,7 @@
       // B · ink panel wipes in from the left, statement leaves, Listen grows to full screen
       tl.to(panel, { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, t)
         .to([statement, note], { autoAlpha: 0, y: -40, duration: .7, ease: "power1.in" }, t)
-        .to(top3, { color: "#efe8dc", duration: .4 }, t + .55)
+        .to(top3, { color: "#eef0f4", duration: .4 }, t + .55)
         .to(q(".k34-title"), { scale: phone ? .6 : .5, duration: 1.3, ease: "power2.inOut" }, t + .2)   // big on the ivory intro, settles to a label over the photos
         .fromTo(card, { borderRadius: 14 }, Object.assign({ borderRadius: 0, duration: 1.5, ease: "power2.inOut" }, TO), t + .15)
         .to(tickBox, { autoAlpha: 1, duration: .4 }, t + 1.3);
@@ -257,7 +257,7 @@
         bar.style.transform = "scaleX(" + clamp((tl.time() - S0) / (Send - S0)).toFixed(4) + ")";
 
         // ---- portal: recession (scale 1 → .85, tilt back ≤ 7°, rounding) then rectangle → circle at the exact centre ----
-        if (hasS3) stage.style.background = tl.time() > R0 + 1.55 ? "#0B0A09" : "";      // near-black behind Section 4 — no ivory exposure
+        if (hasS3) stage.style.background = tl.time() > R0 + 1.55 ? "#07080c" : "";      // near-black behind Section 4 — no ivory exposure
         var rec = C.rec, cc = C.circ, ir = C.ir;
         // ---- the iris: a circular mask from the viewport centre, its edge traced by a thin gold ring ----
         var irR = ir * Math.hypot(W, H) * .52;
