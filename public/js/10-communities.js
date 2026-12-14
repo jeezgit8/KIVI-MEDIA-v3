@@ -9,7 +9,6 @@
   if (!root) return;
   var stage = root.querySelector(".kco-stage"), body = root.querySelector(".kco-body"), head = root.querySelector(".kco-head");
   var rows = [].slice.call(root.querySelectorAll(".kco-row")), pics = [].slice.call(root.querySelectorAll(".kco-pics img"));
-  var count = root.querySelector(".kco-count"), cur = root.querySelector(".kco-cur");
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // plain list: photo follows the hovered row
@@ -65,8 +64,6 @@
 
     var meta = el("div", "kco-meta", stage);
     meta.setAttribute("aria-hidden", "true");
-    meta.appendChild(count);
-    var fill = el("i", "kco-fill", el("span", "kco-track", meta));
     var url = el("span", "kco-url", meta);
 
     // big abbreviations roll up letter by letter
@@ -87,7 +84,6 @@
       root.classList.toggle("kco--rows", s > 0);
       if (s > 0) {
         var a = links[s - 1];
-        cur.textContent = "0" + s;
         frame.href = a.href;
         url.textContent = a.hostname.replace(/^www\./, "") + a.pathname.replace(/\/$/, "");
         visit.textContent = a.querySelector(".kco-cta").textContent + " ↗";
@@ -136,12 +132,11 @@
       at += HOLD;
     }
     tl.to({}, { duration: .2 }, at);              // a little rest on the last one before the page moves on
-    var D = tl.duration(), first = marks[0].t;
+    var D = tl.duration();
     tl.eventCallback("onUpdate", function () {
       var t = tl.time(), s = 0;
       marks.forEach(function (m) { if (t >= m.t) s = m.s; });
       setState(s);
-      fill.style.transform = "scaleX(" + Math.max(0, Math.min(1, (t - first) / (D - .2 - first))) + ")";
     });
 
     var st = ScrollTrigger.create({

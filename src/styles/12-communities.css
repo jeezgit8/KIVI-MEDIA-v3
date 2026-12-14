@@ -70,7 +70,7 @@
 /* ---- live mode: pinned photo aperture (js/10-communities.js) ----
    The photos are plain <img>s. Only clip-paths and transforms that land on exactly
    scale 1 / translate 0 move them, so at every hold each photo is drawn at full quality. */
-#km-com .kco-frame,#km-com .kco-meta,#km-com .kco-count{display:none}
+#km-com .kco-frame,#km-com .kco-meta{display:none}
 #km-com.kco--live .kco-stage{position:relative;height:100vh;height:100svh;overflow:hidden;border-radius:inherit;
   --fw:min(56vw,calc((100svh - 230px) * 1.6));--fh:calc(var(--fw) / 1.6)}
 #km-com.kco--live .kco-wrap{position:relative;z-index:2;height:100%;max-width:none;margin:0;padding:0 4vw;
@@ -111,14 +111,10 @@
   font:600 14px/1 Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;scale:.6;transition:opacity .3s,scale .4s var(--e)}
 #km-com.kco--live .kco-frame.is-hover .kco-visit{opacity:1;scale:1}
 
-/* under the frame: counter, progress, address */
+/* under the frame: the address */
 #km-com.kco--live .kco-meta{display:flex;align-items:center;gap:18px;position:absolute;z-index:1;right:4vw;width:var(--fw);top:calc(50% + var(--fh) / 2 + 2px);
   font:500 12px/1 Inter,system-ui,sans-serif;color:var(--c-mute);opacity:0;transition:opacity .6s}
 #km-com.kco--live.kco--rows .kco-meta{opacity:1}
-#km-com.kco--live .kco-count{display:block;margin:0;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em}
-#km-com.kco--live .kco-cur{color:var(--c-ink)}
-#km-com.kco--live .kco-track{flex:1;height:1px;background:var(--c-line);position:relative;overflow:hidden}
-#km-com.kco--live .kco-fill{position:absolute;inset:0;background:var(--c-sig);transform-origin:0 50%;transform:scaleX(0)}
 #km-com.kco--live .kco-url{white-space:nowrap}
 
 @media (max-width:759px){

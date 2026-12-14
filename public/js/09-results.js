@@ -26,8 +26,6 @@
     var stage = root.querySelector(".kr-stage");
     var track = root.querySelector(".kr-track");
     var cards = [].slice.call(root.querySelectorAll(".kr-card"));
-    var uiN = root.querySelector(".kr-ui-n b");
-    var uiBar = root.querySelector(".kr-ui-bar i");
     if (!stage || !track || !cards.length) return;
 
     root.classList.remove("kr--static");
@@ -84,8 +82,6 @@
       // the first cards are already in view at the start: count from the left edge until the track moves
       if (trig.progress < .02) nearest = 0;
       if (trig.progress > .98) nearest = cards.length - 1;
-      if (uiN) uiN.textContent = ("0" + (nearest + 1)).slice(-2);
-      if (uiBar) uiBar.style.transform = "scaleX(" + trig.progress.toFixed(3) + ")";
     });
 
     (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();

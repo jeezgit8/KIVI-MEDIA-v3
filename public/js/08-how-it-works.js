@@ -36,8 +36,6 @@
     var lede = root.querySelector(".kw-lede");
     var steps = [].slice.call(root.querySelectorAll(".kw-step"));
     var fin = root.querySelector(".kw-final");
-    var railN = root.querySelector(".kw-rail-n b");
-    var railBar = root.querySelector(".kw-rail-bar i");
     if (!stage || !scene || !spin || plates.length !== 7 || steps.length !== 6) return;
 
     root.classList.remove("kw--static");
@@ -120,12 +118,10 @@
         p.classList.toggle("is-dim", typeof s === "number" && !active && i > 0);
         p.classList.toggle("is-above", typeof s === "number" && i < s + 1);   // layers above lift away to show the active one
       });
-      if (railN) railN.textContent = s === "lede" ? "00" : s === "fin" ? "06" : ("0" + (s + 1)).slice(-2);
     }
     function render() {
       var t = tl.time();
       setState(t < 1.75 ? "lede" : t >= 8.15 ? "fin" : clamp(Math.floor(t - 1.8), 0, 5));
-      if (railBar) railBar.style.transform = "scaleX(" + clamp((t - 1.8) / 6, 0, 1).toFixed(3) + ")";
     }
     tl.eventCallback("onUpdate", render);
     gsap.set(lede, { autoAlpha: 1 });

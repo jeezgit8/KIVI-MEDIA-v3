@@ -77,12 +77,6 @@
 #km-res .kr-cta:hover span{transform:translateX(4px)}
 #km-res .kr-cta:focus-visible{outline:2px solid var(--r-sig);outline-offset:4px}
 
-/* progress */
-#km-res .kr-ui{position:relative;z-index:2;display:none;align-items:center;gap:16px;font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--r-mute)}
-#km-res .kr-ui b{font-weight:500;color:var(--r-ink)}
-#km-res .kr-ui-bar{position:relative;flex:1;height:1px;background:var(--r-line)}
-#km-res .kr-ui-bar i{position:absolute;inset:0;background:var(--r-sig);transform-origin:0 50%;transform:scaleX(0);}
-
 /* static */
 #km-res.kr--static .kr-stage{position:relative;overflow:hidden;padding:clamp(80px,12vh,140px) var(--r-pad)}
 #km-res.kr--static .kr-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:20px;margin-top:clamp(40px,7vh,72px)}
@@ -91,10 +85,9 @@
 
 /* pinned horizontal reel */
 #km-res:not(.kr--static) .kr-stage{position:relative;height:100vh;height:100svh;overflow:hidden;border-radius:28px 28px 0 0;
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(18px,3.4vh,36px);padding:clamp(40px,7.5vh,84px) var(--r-pad) clamp(18px,3.4vh,34px)}
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(18px,3.4vh,36px);padding:clamp(40px,7.5vh,84px) var(--r-pad) clamp(28px,5vh,56px)}
 #km-res:not(.kr--static) .kr-track{display:flex;gap:clamp(16px,1.6vw,26px);align-items:stretch;min-height:0;will-change:transform}
 #km-res:not(.kr--static) .kr-card{height:100%}
-#km-res:not(.kr--static) .kr-ui{display:flex}
 #km-res:not(.kr--static) .kr-quote{height:78%;align-self:flex-start}
 #km-res:not(.kr--static) .kr-quote:nth-child(odd){align-self:flex-end}
 

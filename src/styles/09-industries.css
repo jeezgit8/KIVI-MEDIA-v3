@@ -65,7 +65,6 @@
 
 /* tuner */
 #km-ind .ki-tuner{display:none;position:relative}
-#km-ind .ki-scope{display:block;width:100%;height:clamp(54px,9vh,96px)}
 #km-ind .ki-scale{position:relative;height:30px;margin-top:4px}
 #km-ind .ki-ticks{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-end}
 #km-ind .ki-ticks i{display:block;width:1px;height:100%;background:rgba(238,240,244,.32);transform-origin:50% 100%;transform:scaleY(.22);will-change:transform}
@@ -127,7 +126,6 @@
   #km-ind:not(.ki--static) .ki-stage{gap:12px;padding-top:clamp(28px,5vh,48px)}
   #km-ind:not(.ki--static) .ki-panel{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:16px;align-items:stretch}
   #km-ind:not(.ki--static) .ki-photo{order:-1;min-height:0}
-  #km-ind:not(.ki--static) .ki-scope{height:44px}
   #km-ind:not(.ki--static) .ki-scale{height:22px}
   #km-ind:not(.ki--static) .ki-stations{margin-top:6px}
 }

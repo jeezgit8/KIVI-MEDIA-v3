@@ -82,7 +82,6 @@
     var tuner = root.querySelector(".ki-tuner");
     var ticksBox = root.querySelector(".ki-ticks");
     var needle = root.querySelector(".ki-needle");
-    var canvas = root.querySelector(".ki-scope");
     var N = panels.length;
     if (!stage || !N || N !== tabs.length) return;
 
@@ -183,45 +182,6 @@
       gsap.fromTo(P.sol, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .8, ease: "power3.out", delay: .3 });
     }
 
-    /* ---- oscilloscope ---- */
-    var ctx = canvas.getContext("2d"), cw = 0, chh = 0, dpr = 1;
-    var WAVES = [[3.0, .45, 7.1], [5.2, .3, 2.2], [2.1, .6, 9.3], [4.1, .38, 5.4]];  // base freq, harmonic mix, ripple
-    function sizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cw = canvas.clientWidth; chh = canvas.clientHeight;
-      canvas.width = Math.round(cw * dpr); canvas.height = Math.round(chh * dpr);
-    }
-    function drawScope(time, nx, noise, mix) {
-      if (!cw) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, chh);
-      var mid = chh / 2, A = chh * .38, steps = Math.max(120, Math.round(cw / 3));
-      // centre line
-      ctx.strokeStyle = "rgba(238,240,244,.08)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(0, mid + .5); ctx.lineTo(cw, mid + .5); ctx.stroke();
-      var a = WAVES[mix.a], b = WAVES[mix.b], m = mix.t;
-      function y(x, phase) {
-        var g = Math.exp(-Math.pow((x - nx) / .17, 2)), env = .14 + .86 * g;
-        var f = a[0] + (b[0] - a[0]) * m, h = a[1] + (b[1] - a[1]) * m, r = a[2] + (b[2] - a[2]) * m;
-        var X = x * Math.PI * 2 * 6, T = time * 2.4 + phase;
-        var clean = Math.sin(X * f / 6 * 3 + T) * (1 - h) + Math.sin(X * f / 6 * 7.3 - T * 1.7) * h * .6 + Math.sin(X * r / 6 * 4 + T * .6) * .18;
-        var stat = (Math.random() * 2 - 1) * (.35 + g * .9);
-        return mid - (clean * (1 - noise * .75) + stat * noise) * A * env;
-      }
-      [[.2, 1, 0, 1.4, 0], [.9, 1.5, 0, 1.6, 0]].forEach(function (L, li) {
-        ctx.strokeStyle = "rgba(198,255,61," + L[0] + ")";
-        ctx.lineWidth = L[3] * (li ? 1 : .8);
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        for (var k = 0; k <= steps; k++) {
-          var x = k / steps, yy = y(x, li ? 0 : 1.1);
-          if (k) ctx.lineTo(x * cw, yy); else ctx.moveTo(0, yy);
-        }
-        ctx.stroke();
-      });
-      ctx.shadowBlur = 0;
-    }
-
     /* ---- render loop (eased toward the scroll position) ---- */
     var target = 0, P = 0, lastNx = -1, visible = false, introDone = false;
     function frame(time, dt) {
@@ -229,12 +189,8 @@
       if (Math.abs(target - P) < 1e-5) P = target;
       if (!visible) return;
       var nx = needleAt(P);
-      var dist = Math.min.apply(null, centres.map(function (c) { return Math.abs(nx - c); }));
-      var noise = smooth(dist / (.5 / N) * 1.4);
       var near = Math.round(nx * N - .5); near = Math.max(0, Math.min(N - 1, near));
       if (introDone) show(near);
-      var seg = Math.max(0, Math.min(N - 2, Math.floor(nx * N - .5)));
-      var mix = { a: seg, b: seg + 1, t: clamp(nx * N - .5 - seg) };
       if (nx !== lastNx) {
         lastNx = nx;
         needle.style.transform = "translateX(" + (nx * ticksBox.clientWidth).toFixed(1) + "px)";
@@ -244,7 +200,6 @@
           ticks[i].style.transform = "scaleY(" + s.toFixed(3) + ")";
         }
       }
-      drawScope(time, nx, noise, mix);
     }
 
     var io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "80px 0px" });
@@ -357,7 +312,7 @@
     ScrollTrigger.addEventListener("refreshInit", place);
     place();
 
-    buildTicks(); sizeCanvas();
+    buildTicks();
     show(0, true);
     var trig = ScrollTrigger.create({
       trigger: root, start: "top top",
@@ -367,7 +322,7 @@
         target = fromRaw(st.progress); render();
         if (!introDone && gateP > .7) intro();
       },
-      onRefresh: function (st) { target = fromRaw(st.progress); buildTicks(); sizeCanvas(); lastNx = -1; render(); },
+      onRefresh: function (st) { target = fromRaw(st.progress); buildTicks(); lastNx = -1; render(); },
       snap: {
         snapTo: [0].concat(centres.map(function (_, i) { return toRaw((i + .26) / N); }), [1]),   // both lengths scale with the viewport, so these hold
         duration: { min: .25, max: .7 }, delay: .18, ease: "power2.inOut", directional: true
@@ -401,7 +356,7 @@
     });
 
     var rz;
-    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { mobile = innerWidth < 761; buildTicks(); sizeCanvas(); lastNx = -1; render(); }, 120); });
+    addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { mobile = innerWidth < 761; buildTicks(); lastNx = -1; render(); }, 120); });
 
     (window.kmSort ? kmSort() : ScrollTrigger.sort()); ScrollTrigger.refresh();
   }
